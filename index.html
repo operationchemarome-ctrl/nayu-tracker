@@ -724,22 +724,51 @@
   </div>
 </div>
 
-<!-- MODAL: SETTINGS (APPS SCRIPT API & PIN) -->
+<!-- MODAL: SETTINGS (AKUN & KONEKSI CLOUD) -->
 <div id="settingsOverlay" class="overlay" onclick="if(event.target===this) closeOverlay('settingsOverlay')">
   <div class="sheet">
     <div class="sheet-handle"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <div style="font-weight:800;font-size:16px;">⚙️ Koneksi Google Sheets & Drive</div>
+      <div style="font-weight:800;font-size:16px;">⚙️ Akun & Koneksi Google Sheets</div>
       <button class="icon-btn" onclick="closeOverlay('settingsOverlay')">✕</button>
     </div>
-    <p style="font-size:12.5px;color:var(--muted);margin-top:0;line-height:1.5;">
-      Tempel URL Web App dari Google Apps Script agar data Bapak & Bunda tersinkron otomatis ke Google Sheets & Google Drive (Rp 0). Tanpa URL ini, aplikasi tetap berjalan normal di mode lokal HP.
-    </p>
+    <div class="card" style="padding:12px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+      <div>
+        <div style="font-size:11.5px;color:var(--muted);font-weight:700;">Masuk Sebagai</div>
+        <div id="loggedUserDisplay" style="font-size:14px;font-weight:800;color:var(--primary);">Belum login</div>
+      </div>
+      <button id="logoutBtn" class="btn-outline" style="border-color:var(--red);color:var(--red);display:none;" onclick="logoutUser()">Keluar</button>
+    </div>
     <label class="lbl-sm">URL Google Apps Script Web App</label>
     <input type="url" id="apiUrlInput" class="inp" placeholder="https://script.google.com/macros/s/.../exec" />
-    <label class="lbl-sm">PIN Keluarga</label>
-    <input type="password" id="apiPinInput" class="inp" placeholder="Default: 041125" />
-    <button class="btn-primary" onclick="saveApiSettings()">Simpan & Sinkronkan Sekarang</button>
+    <p style="font-size:11.5px;color:var(--muted);margin:-4px 0 12px;line-height:1.45;">
+      Tempel URL Web App dari Google Apps Script agar data Bapak & Bunda tersinkron otomatis ke Google Sheets & Google Drive.
+    </p>
+    <button class="btn-primary" onclick="saveApiSettings()">Simpan & Sinkronkan</button>
+  </div>
+</div>
+
+<!-- LOGIN GATE OVERLAY (USERNAME & PASSWORD) -->
+<div id="loginOverlay" class="overlay" style="align-items:center;padding:16px;background:rgba(21,37,54,0.68);backdrop-filter:blur(6px);">
+  <div class="card" style="width:100%;max-width:390px;padding:24px 20px;margin:0;">
+    <div style="text-align:center;">
+      <div style="font-size:44px;margin-bottom:4px;">👧🏻</div>
+      <div style="font-size:20px;font-weight:800;color:var(--primary);">Nayu Tracker</div>
+      <div style="font-size:12.5px;color:var(--muted);margin:4px 0 18px;">
+        Masuk dengan akun <b>Bapak</b> atau <b>Bunda</b>
+      </div>
+    </div>
+    <form onsubmit="handleLoginSubmit(event)">
+      <label class="lbl-sm">Username</label>
+      <input type="text" id="loginUsername" class="inp" placeholder="bundaais / hasbih" autocomplete="username" required />
+      <label class="lbl-sm">Password</label>
+      <input type="password" id="loginPassword" class="inp" placeholder="Masukkan password" autocomplete="current-password" required />
+      <div id="loginErrorMsg" style="display:none;background:var(--red-soft);color:var(--red);font-size:12px;font-weight:700;padding:9px 11px;border-radius:10px;margin-bottom:10px;"></div>
+      <button type="submit" id="loginSubmitBtn" class="btn-primary">Masuk</button>
+    </form>
+    <div style="text-align:center;margin-top:12px;">
+      <button type="button" class="btn-outline" style="font-size:11.5px;padding:6px 12px;border-color:#CBD5E1;color:var(--muted);" onclick="openSettingsModal()">⚙️ Atur URL Google Sheets</button>
+    </div>
   </div>
 </div>
 
@@ -842,8 +871,19 @@ const DEFAULT_DB = {
 };
 
 let DB = JSON.parse(localStorage.getItem('nayu_tracker_db_v1') || 'null') || structuredClone(DEFAULT_DB);
-let API_URL = localStorage.getItem('nayu_api_url') || '';
-let API_PIN = localStorage.getItem('nayu_api_pin') || '041125';
+
+// Opsional: Bapak bisa langsung tempel URL Web App Apps Script di sini agar di HP Bunda tidak perlu setting URL lagi
+const DEFAULT_API_URL = '';
+
+let API_URL = localStorage.getItem('nayu_api_url') || DEFAULT_API_URL;
+let AUTH_USER = localStorage.getItem('nayu_auth_user') || '';
+let AUTH_PASS = localStorage.getItem('nayu_auth_pass') || '';
+let AUTH_NAME = localStorage.getItem('nayu_auth_name') || '';
+
+const LOCAL_ACCOUNTS = {
+  "deb6ab602a9dad1b00ff94f4bbec3e67f2c4221ad3765b9619740782298dbb92": { user: "bundaais", name: "Bunda Aisyah" },
+  "af97b2456f663d4cfd77240995635149a7f23047d69e396a49115f1eb52e132e": { user: "hasbih", name: "Bapak Hasbih" }
+};
 
 function saveLocalDB() {
   localStorage.setItem('nayu_tracker_db_v1', JSON.stringify(DB));
@@ -854,53 +894,150 @@ function showToast(msg) {
   t.textContent = msg;
   t.style.display = 'block';
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => t.style.display = 'none', 2600);
+  window._toastTimer = setTimeout(() => t.style.display = 'none', 2800);
 }
 
-// ==================== 3. CLOUD SYNC (APPS SCRIPT) ====================
+// ==================== 3. USERNAME & PASSWORD AUTH + CLOUD SYNC ====================
+async function sha256Hex(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function handleLoginSubmit(e) {
+  e.preventDefault();
+  const u = document.getElementById('loginUsername').value.trim().toLowerCase();
+  const p = document.getElementById('loginPassword').value.trim();
+  const errBox = document.getElementById('loginErrorMsg');
+  const btn = document.getElementById('loginSubmitBtn');
+  errBox.style.display = 'none';
+  btn.disabled = true;
+  btn.textContent = 'Memeriksa...';
+
+  try {
+    if (API_URL) {
+      // Verifikasi langsung ke server Google Apps Script
+      const res = await fetch(`${API_URL}?username=${encodeURIComponent(u)}&password=${encodeURIComponent(p)}`, { redirect: 'follow' });
+      const data = await res.json();
+      if (!data.ok) {
+        throw new Error(data.error || 'Username atau password salah.');
+      }
+      AUTH_USER = u;
+      AUTH_PASS = p;
+      AUTH_NAME = data.displayName || (u === 'hasbih' ? 'Bapak Hasbih' : 'Bunda Aisyah');
+      localStorage.setItem('nayu_auth_user', AUTH_USER);
+      localStorage.setItem('nayu_auth_pass', AUTH_PASS);
+      localStorage.setItem('nayu_auth_name', AUTH_NAME);
+      applyCloudData(data);
+      setSyncStatus('online');
+      updateUserUI();
+      closeOverlay('loginOverlay');
+      showToast('👋 Selamat datang, ' + AUTH_NAME + '!');
+    } else {
+      // Verifikasi lokal via SHA-256 (jika URL Apps Script belum dipasang)
+      const hash = await sha256Hex(u + ':' + p);
+      const acc = LOCAL_ACCOUNTS[hash];
+      if (!acc) {
+        throw new Error('Username atau password salah.');
+      }
+      AUTH_USER = acc.user;
+      AUTH_PASS = p;
+      AUTH_NAME = acc.name;
+      localStorage.setItem('nayu_auth_user', AUTH_USER);
+      localStorage.setItem('nayu_auth_pass', AUTH_PASS);
+      localStorage.setItem('nayu_auth_name', AUTH_NAME);
+      updateUserUI();
+      closeOverlay('loginOverlay');
+      showToast('👋 Selamat datang, ' + AUTH_NAME + ' (Mode Lokal)');
+    }
+  } catch (err) {
+    errBox.textContent = '⚠️ ' + err.message;
+    errBox.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Masuk';
+  }
+}
+
+function updateUserUI() {
+  const lbl = document.getElementById('loggedUserDisplay');
+  const btn = document.getElementById('logoutBtn');
+  if (AUTH_USER) {
+    lbl.textContent = `${AUTH_NAME} (${AUTH_USER})`;
+    btn.style.display = 'inline-block';
+  } else {
+    lbl.textContent = 'Belum login';
+    btn.style.display = 'none';
+  }
+}
+
+function logoutUser() {
+  AUTH_USER = '';
+  AUTH_PASS = '';
+  AUTH_NAME = '';
+  localStorage.removeItem('nayu_auth_user');
+  localStorage.removeItem('nayu_auth_pass');
+  localStorage.removeItem('nayu_auth_name');
+  setSyncStatus('');
+  updateUserUI();
+  closeOverlay('settingsOverlay');
+  document.getElementById('loginUsername').value = '';
+  document.getElementById('loginPassword').value = '';
+  document.getElementById('loginOverlay').classList.add('open');
+  showToast('🔒 Berhasil keluar.');
+}
+
 function setSyncStatus(state) {
   const dot = document.getElementById('syncDot');
   dot.className = 'sync-dot ' + state;
 }
 
+function applyCloudData(data) {
+  if (data.config && data.config.profile_pic_url) DB.profilePic = data.config.profile_pic_url;
+  if (data.measurements && data.measurements.length) DB.measurements = data.measurements;
+  if (data.medicalRecords && data.medicalRecords.length) {
+    DB.medicalRecords = data.medicalRecords.map(m => ({
+      ...m, detail: typeof m.detail_json === 'string' && m.detail_json ? JSON.parse(m.detail_json) : (m.detail || {})
+    })).sort((a,b) => b.date.localeCompare(a.date));
+  }
+  if (data.vaccines && data.vaccines.length) DB.vaccines = data.vaccines;
+  if (data.milestones && data.milestones.length) DB.milestones = data.milestones;
+  if (data.photos && data.photos.length) {
+    data.photos.forEach(p => { DB.photos[p.month] = { url: p.url, caption: p.caption }; });
+  }
+  saveLocalDB();
+  renderAll();
+}
+
 async function syncFromCloud() {
-  if (!API_URL) { setSyncStatus(''); return; }
+  if (!API_URL || !AUTH_USER || !AUTH_PASS) { setSyncStatus(''); return; }
   setSyncStatus('syncing');
   try {
-    const res = await fetch(`${API_URL}?pin=${encodeURIComponent(API_PIN)}`, { redirect: 'follow' });
+    const res = await fetch(`${API_URL}?username=${encodeURIComponent(AUTH_USER)}&password=${encodeURIComponent(AUTH_PASS)}`, { redirect: 'follow' });
     const data = await res.json();
-    if (!data.ok) throw new Error(data.error || 'Gagal memuat');
-    if (data.config && data.config.profile_pic_url) DB.profilePic = data.config.profile_pic_url;
-    if (data.measurements && data.measurements.length) DB.measurements = data.measurements;
-    if (data.medicalRecords && data.medicalRecords.length) {
-      DB.medicalRecords = data.medicalRecords.map(m => ({
-        ...m, detail: typeof m.detail_json === 'string' && m.detail_json ? JSON.parse(m.detail_json) : (m.detail || {})
-      })).sort((a,b) => b.date.localeCompare(a.date));
+    if (!data.ok) {
+      if (data.code === 'UNAUTHORIZED') {
+        logoutUser();
+      }
+      throw new Error(data.error || 'Gagal sinkronisasi');
     }
-    if (data.vaccines && data.vaccines.length) DB.vaccines = data.vaccines;
-    if (data.milestones && data.milestones.length) DB.milestones = data.milestones;
-    if (data.photos && data.photos.length) {
-      data.photos.forEach(p => { DB.photos[p.month] = { url: p.url, caption: p.caption }; });
-    }
-    saveLocalDB();
+    applyCloudData(data);
     setSyncStatus('online');
-    renderAll();
-    showToast('☁️ Data tersinkron dengan Google Sheets!');
+    showToast('☁️ Tersinkron dengan Google Sheets!');
   } catch (err) {
     setSyncStatus('');
-    showToast('⚠️ Mode lokal aktif: ' + err.message);
+    showToast('⚠️ ' + err.message);
   }
 }
 
 async function postToCloud(payload) {
-  if (!API_URL) return null;
+  if (!API_URL || !AUTH_USER || !AUTH_PASS) return null;
   setSyncStatus('syncing');
   try {
     const res = await fetch(API_URL, {
       method: 'POST',
       redirect: 'follow',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ ...payload, pin: API_PIN })
+      body: JSON.stringify({ ...payload, username: AUTH_USER, password: AUTH_PASS })
     });
     const data = await res.json();
     setSyncStatus(data.ok ? 'online' : '');
@@ -1499,18 +1636,20 @@ function openAlbumDirect() { goPage('log'); switchLogSub('album'); }
 function openRMModal() { document.getElementById('rmOverlay').classList.add('open'); }
 function openSettingsModal() {
   document.getElementById('apiUrlInput').value = API_URL;
-  document.getElementById('apiPinInput').value = API_PIN;
+  updateUserUI();
   document.getElementById('settingsOverlay').classList.add('open');
 }
 function closeOverlay(id) { document.getElementById(id).classList.remove('open'); }
 
 function saveApiSettings() {
   API_URL = document.getElementById('apiUrlInput').value.trim();
-  API_PIN = document.getElementById('apiPinInput').value.trim() || '041125';
   localStorage.setItem('nayu_api_url', API_URL);
-  localStorage.setItem('nayu_api_pin', API_PIN);
   closeOverlay('settingsOverlay');
-  syncFromCloud();
+  if (AUTH_USER && AUTH_PASS && API_URL) {
+    syncFromCloud();
+  } else {
+    showToast('✅ URL disimpan. Silakan login.');
+  }
 }
 
 function renderAll() {
@@ -1525,8 +1664,13 @@ function renderAll() {
 
 // Boot
 initPhotoSelect();
+updateUserUI();
 renderAll();
-if (API_URL) syncFromCloud();
+if (!AUTH_USER || !AUTH_PASS) {
+  document.getElementById('loginOverlay').classList.add('open');
+} else if (API_URL) {
+  syncFromCloud();
+}
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
