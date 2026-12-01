@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<meta name="theme-color" content="#24639C" />
+<meta name="theme-color" content="#4B39EF" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<title>Nayu Tracker — Anaku Halmahera Pangayu</title>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>Nayu Tracker — Tumbuh Kembang</title>
 <link rel="manifest" href="./manifest.json" />
 <link rel="icon" href="./icon.svg" type="image/svg+xml" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,22 +15,27 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
   :root {
-    --bg: #EEF5FC;
+    --bg: #ECEAF9;
+    --bg-soft: #F5F4FC;
     --surface: #FFFFFF;
-    --primary: #24639C;
-    --primary-dark: #194A76;
-    --primary-soft: #DCECFB;
-    --accent: #F59E0B;
-    --accent-soft: #FEF3C7;
-    --green: #15803D;
-    --green-soft: #DCFCE7;
-    --red: #DC2626;
-    --red-soft: #FEE2E2;
-    --text: #152536;
-    --muted: #5F7388;
-    --border: #D9E6F2;
-    --radius: 20px;
-    --shadow: 0 6px 20px rgba(36, 99, 156, 0.08);
+    --indigo: #4B39EF;
+    --indigo-light: #6B5BFA;
+    --indigo-deep: #292075;
+    --indigo-soft: #E5E2FC;
+    --emerald: #10B981;
+    --emerald-soft: #D1FAE5;
+    --coral: #F43F5E;
+    --coral-soft: #FFE4E6;
+    --cyan: #06B6D4;
+    --cyan-soft: #CFFAFE;
+    --amber: #F59E0B;
+    --amber-soft: #FEF3C7;
+    --text: #1A1642;
+    --muted: #68648A;
+    --border: #E0DDF5;
+    --clay-shadow: 10px 14px 28px rgba(41, 32, 117, 0.08), -4px -4px 12px rgba(255, 255, 255, 0.9), inset 3px 3px 8px rgba(255, 255, 255, 0.95), inset -4px -5px 12px rgba(75, 57, 239, 0.07);
+    --clay-indigo-shadow: 10px 16px 30px rgba(75, 57, 239, 0.28), inset 3px 3px 8px rgba(255, 255, 255, 0.35), inset -4px -6px 12px rgba(25, 16, 102, 0.35);
+    --clay-deep-shadow: 12px 18px 34px rgba(33, 24, 99, 0.3), inset 3px 3px 8px rgba(255, 255, 255, 0.22), inset -4px -6px 14px rgba(13, 9, 46, 0.55);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
@@ -38,347 +43,483 @@
     font-family: 'Plus Jakarta Sans', 'Nunito', -apple-system, sans-serif;
     background: var(--bg);
     color: var(--text);
-    padding-bottom: 92px;
+    padding-bottom: 98px;
   }
-  .app-shell { max-width: 560px; margin: 0 auto; min-height: 100vh; position: relative; }
+  .app-shell { max-width: 540px; margin: 0 auto; min-height: 100vh; position: relative; }
 
-  /* Top Bar */
+  /* 3D Clay Animations */
+  @keyframes floatClay {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-4px); }
+  }
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(8px) scale(0.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .tactile {
+    transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    cursor: pointer;
+  }
+  .tactile:active { transform: scale(0.95); }
+
+  /* Top Indigo Curved Header */
+  .top-header-bg {
+    background: linear-gradient(155deg, #5846F6 0%, #4332DC 100%);
+    padding: 16px 16px 66px;
+    border-radius: 0 0 34px 34px;
+    box-shadow: 0 12px 28px rgba(75, 57, 239, 0.22), inset 0 -6px 14px rgba(24, 16, 98, 0.25);
+    color: #FFFFFF;
+  }
   .topbar {
-    position: sticky; top: 0; z-index: 40;
-    background: rgba(238, 245, 252, 0.92);
-    backdrop-filter: blur(12px);
-    padding: 12px 14px;
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
   }
   .profile-pill {
     display: flex; align-items: center; gap: 10px;
-    background: var(--surface);
-    padding: 5px 12px 5px 6px;
+    background: rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(10px);
+    padding: 5px 14px 5px 6px;
     border-radius: 999px;
-    box-shadow: 0 2px 10px rgba(21,37,54,0.06);
-    border: 1px solid var(--border);
-    cursor: pointer;
-    min-width: 0;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    box-shadow: inset 2px 2px 5px rgba(255,255,255,0.25);
   }
-  .avatar-wrap {
-    position: relative; width: 40px; height: 40px; flex-shrink: 0;
-  }
+  .avatar-wrap { position: relative; width: 42px; height: 42px; flex-shrink: 0; }
   .avatar-img {
-    width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
-    border: 2.5px solid #FDBA74; background: #FFF7ED;
-    display: flex; align-items: center; justify-content: center; font-size: 20px;
+    width: 42px; height: 42px; border-radius: 50%; object-fit: cover;
+    background: linear-gradient(145deg, #FFFFFF, #E5E2FC);
+    color: var(--indigo); font-weight: 800; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.18);
+    overflow: hidden;
   }
   .avatar-cam {
     position: absolute; bottom: -2px; right: -2px;
-    width: 17px; height: 17px; border-radius: 50%;
-    background: var(--primary); color: #fff; font-size: 9px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--emerald); color: #fff;
     display: flex; align-items: center; justify-content: center;
-    border: 2px solid #fff;
+    border: 2px solid #4B39EF;
   }
-  .profile-meta { line-height: 1.2; overflow: hidden; }
-  .profile-name { font-weight: 800; font-size: 14px; white-space: nowrap; }
-  .profile-age { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .profile-name { font-weight: 800; font-size: 14.5px; display: flex; align-items: center; gap: 6px; }
+  .profile-age { font-size: 11px; color: #E0DCFF; font-weight: 600; }
+  .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.4); display: inline-block; }
+  .sync-dot.online { background: #34D399; box-shadow: 0 0 8px #34D399; }
+  .sync-dot.syncing { background: #FBBF24; }
 
-  .top-actions { display: flex; align-items: center; gap: 6px; }
-  .icon-pill {
-    border: 1px solid var(--border); background: var(--surface);
-    border-radius: 999px; padding: 7px 11px; font-size: 12px; font-weight: 700;
-    color: var(--primary); cursor: pointer; display: flex; align-items: center; gap: 4px;
-    box-shadow: 0 2px 8px rgba(21,37,54,0.04);
+  .top-actions { display: flex; align-items: center; gap: 8px; }
+  .clay-top-btn {
+    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(255,255,255,0.16);
+    color: #FFFFFF;
+    border-radius: 16px;
+    padding: 8px 12px;
+    font-size: 12px; font-weight: 700; font-family: inherit;
+    display: inline-flex; align-items: center; gap: 5px;
+    box-shadow: inset 2px 2px 5px rgba(255,255,255,0.25);
   }
-  .icon-btn {
-    width: 36px; height: 36px; border-radius: 50%;
-    border: 1px solid var(--border); background: var(--surface);
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer; font-size: 15px; color: var(--primary);
+  .clay-top-icon {
+    width: 38px; height: 38px; border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(255,255,255,0.16);
+    color: #FFFFFF; display: flex; align-items: center; justify-content: center;
+    box-shadow: inset 2px 2px 5px rgba(255,255,255,0.25);
   }
-  .sync-dot {
-    width: 8px; height: 8px; border-radius: 50%; background: #94A3B8; display: inline-block;
-  }
-  .sync-dot.online { background: #22C55E; }
-  .sync-dot.syncing { background: #F59E0B; animation: pulse 1s infinite; }
-  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.35} }
 
-  /* Sections & Cards */
-  .page { display: none; padding: 14px; animation: fadeIn 0.2s ease; }
+  /* Pages */
+  .page { display: none; padding: 0 16px 16px; animation: fadeSlide 0.25s ease; }
   .page.active { display: block; }
-  @keyframes fadeIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:none} }
+  .page-normal { padding-top: 16px; }
 
-  .card {
+  /* 3D Clay Cards */
+  .clay-card {
     background: var(--surface);
-    border-radius: var(--radius);
-    padding: 16px;
-    margin-bottom: 14px;
-    box-shadow: var(--shadow);
-    border: 1px solid rgba(217,230,242,0.85);
+    border-radius: 26px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: var(--clay-shadow);
   }
+  .clay-hero-card {
+    margin-top: -48px;
+    background: linear-gradient(145deg, #32268B 0%, #201761 100%);
+    color: #FFFFFF;
+    border-radius: 28px;
+    padding: 20px;
+    margin-bottom: 18px;
+    box-shadow: var(--clay-deep-shadow);
+    animation: floatClay 5s ease-in-out infinite;
+    position: relative;
+    overflow: hidden;
+  }
+  .clay-hero-card::after {
+    content: "";
+    position: absolute; top: -40px; right: -40px;
+    width: 130px; height: 130px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(107,91,250,0.45) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .clay-indigo-card {
+    background: linear-gradient(145deg, #5644F5, #3C2BD4);
+    color: #FFFFFF;
+    border-radius: 28px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: var(--clay-indigo-shadow);
+  }
+
   .card-title {
-    font-size: 15px; font-weight: 800; margin: 0 0 10px 0;
+    font-size: 15px; font-weight: 800; margin: 0 0 12px 0;
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    color: var(--text);
   }
   .badge {
     display: inline-flex; align-items: center; gap: 4px;
-    padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 800;
   }
-  .badge-blue { background: var(--primary-soft); color: var(--primary); }
-  .badge-green { background: var(--green-soft); color: var(--green); }
-  .badge-amber { background: var(--accent-soft); color: #B45309; }
-  .badge-red { background: var(--red-soft); color: var(--red); }
+  .badge-indigo { background: var(--indigo-soft); color: var(--indigo); }
+  .badge-emerald { background: var(--emerald-soft); color: #047857; }
+  .badge-amber { background: var(--amber-soft); color: #B45309; }
+  .badge-coral { background: var(--coral-soft); color: #BE123C; }
+
+  /* 4 Clay Squircles (Reference Style) */
+  .squircle-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+    margin-bottom: 18px; text-align: center;
+  }
+  .squircle-item { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+  .squircle-box {
+    width: 62px; height: 62px; border-radius: 22px;
+    display: flex; align-items: center; justify-content: center;
+    color: #FFFFFF;
+  }
+  .sq-emerald {
+    background: linear-gradient(145deg, #1ED497, #0DA371);
+    box-shadow: 0 10px 20px rgba(16, 185, 129, 0.28), inset 3px 3px 6px rgba(255,255,255,0.45), inset -3px -4px 8px rgba(6, 95, 70, 0.35);
+  }
+  .sq-coral {
+    background: linear-gradient(145deg, #FF5C77, #E11D48);
+    box-shadow: 0 10px 20px rgba(244, 63, 94, 0.28), inset 3px 3px 6px rgba(255,255,255,0.45), inset -3px -4px 8px rgba(136, 19, 55, 0.35);
+  }
+  .sq-indigo {
+    background: linear-gradient(145deg, #6352FF, #4332DC);
+    box-shadow: 0 10px 20px rgba(75, 57, 239, 0.28), inset 3px 3px 6px rgba(255,255,255,0.45), inset -3px -4px 8px rgba(30, 20, 120, 0.35);
+  }
+  .sq-cyan {
+    background: linear-gradient(145deg, #22D3EE, #0284C7);
+    box-shadow: 0 10px 20px rgba(6, 182, 212, 0.28), inset 3px 3px 6px rgba(255,255,255,0.45), inset -3px -4px 8px rgba(7, 89, 133, 0.35);
+  }
+  .squircle-lbl { font-size: 11.5px; font-weight: 800; color: var(--text); }
 
   /* Timeline Scroller */
-  .timeline-bar {
-    background: linear-gradient(135deg, #2B74B8, #38BDF8);
-    border-radius: 18px; padding: 12px 10px; margin-bottom: 14px; color: #fff;
-  }
   .timeline-scroll {
-    display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;
+    display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 8px;
     scrollbar-width: none; scroll-snap-type: x mandatory;
   }
   .timeline-scroll::-webkit-scrollbar { display: none; }
   .day-chip {
     flex: 0 0 auto; scroll-snap-align: center;
-    padding: 7px 12px; border-radius: 12px;
-    background: rgba(255,255,255,0.16); color: #E0F2FE;
-    font-size: 11.5px; font-weight: 700; text-align: center; cursor: pointer;
-    border: 1px solid transparent;
+    padding: 8px 13px; border-radius: 16px;
+    background: var(--bg-soft); color: var(--muted);
+    font-size: 11.5px; font-weight: 800; text-align: center; cursor: pointer;
+    box-shadow: inset 2px 2px 4px rgba(255,255,255,0.9), inset -2px -2px 5px rgba(75,57,239,0.08);
   }
   .day-chip.active {
-    background: #FFFFFF; color: var(--primary);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    background: linear-gradient(145deg, #5846F6, #4332DC); color: #FFFFFF;
+    box-shadow: 0 6px 14px rgba(75, 57, 239, 0.3), inset 2px 2px 5px rgba(255,255,255,0.35);
   }
-  .jump-row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .jump-row { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
   .jump-btn {
-    border: none; background: rgba(255,255,255,0.22); color: #fff;
-    font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+    border: none; background: var(--indigo-soft); color: var(--indigo);
+    font-size: 11px; font-weight: 800; padding: 5px 11px; border-radius: 999px; cursor: pointer; font-family: inherit;
   }
 
-  /* Hero Calorie Card */
-  .calorie-hero {
-    background: linear-gradient(135deg, #F59E0B, #F97316);
-    color: #fff; border-radius: 16px; padding: 14px; text-align: center; margin-bottom: 12px;
-  }
-  .calorie-hero .big { font-size: 28px; font-weight: 800; line-height: 1.1; }
-  .calorie-hero .sub { font-size: 12px; opacity: 0.92; font-weight: 600; }
-
-  .stat-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+  /* Stat Boxes */
+  .stat-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin: 10px 0; }
   .stat-box {
-    background: #F6FAFE; border: 1px solid var(--border);
-    border-radius: 14px; padding: 10px 8px; text-align: center;
+    background: var(--bg-soft);
+    border-radius: 18px; padding: 11px 8px; text-align: center;
+    box-shadow: inset 2px 2px 5px rgba(255,255,255,0.95), inset -2px -3px 6px rgba(75,57,239,0.08);
   }
   .stat-box .lbl { font-size: 10.5px; color: var(--muted); font-weight: 700; }
-  .stat-box .val { font-size: 14px; font-weight: 800; color: var(--primary); margin-top: 2px; }
-  .stat-box .ideal { font-size: 10px; color: var(--green); font-weight: 700; margin-top: 2px; }
+  .stat-box .val { font-size: 14.5px; font-weight: 800; color: var(--indigo); margin-top: 3px; }
+  .stat-box .ideal { font-size: 10px; color: #059669; font-weight: 700; margin-top: 2px; }
+
+  /* Kompas Parenting Blocks */
+  .kp-block {
+    background: var(--bg-soft);
+    border-radius: 18px; padding: 12px 14px; margin-bottom: 10px;
+    box-shadow: inset 2px 2px 5px rgba(255,255,255,0.95), inset -2px -3px 6px rgba(75,57,239,0.07);
+  }
+  .kp-tag {
+    font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px;
+    color: var(--indigo); margin-bottom: 4px;
+  }
+  .say-grid { display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 6px; }
+  .say-no { background: var(--coral-soft); color: #9F1239; padding: 8px 11px; border-radius: 12px; font-size: 12px; font-weight: 700; }
+  .say-yes { background: var(--emerald-soft); color: #065F46; padding: 8px 11px; border-radius: 12px; font-size: 12px; font-weight: 700; }
 
   /* Accordion */
   details.acc {
-    background: #F8FBFF; border: 1px solid var(--border);
-    border-radius: 14px; padding: 10px 12px; margin-bottom: 8px;
+    background: var(--bg-soft);
+    border-radius: 18px; padding: 12px 14px; margin-bottom: 10px;
+    box-shadow: inset 2px 2px 5px rgba(255,255,255,0.95), inset -2px -3px 6px rgba(75,57,239,0.07);
   }
   details.acc summary {
-    font-weight: 700; font-size: 13px; cursor: pointer; list-style: none;
-    display: flex; justify-content: space-between; align-items: center;
+    font-weight: 800; font-size: 13px; cursor: pointer; list-style: none;
+    display: flex; justify-content: space-between; align-items: center; color: var(--text);
   }
-  details.acc[open] summary { margin-bottom: 8px; color: var(--primary); }
-  details.acc ul { margin: 0; padding-left: 18px; font-size: 12.5px; color: #334155; line-height: 1.55; }
+  details.acc[open] summary { margin-bottom: 8px; color: var(--indigo); }
+  details.acc ul { margin: 0; padding-left: 18px; font-size: 12.5px; color: #34305E; line-height: 1.6; }
 
-  /* Pill Switcher */
+  /* Segmented Controls & Buttons */
   .seg-ctrl {
-    display: inline-flex; background: #E3EFFB; padding: 4px; border-radius: 999px; gap: 4px;
-    margin-bottom: 12px;
+    display: inline-flex; background: #E3E0F8; padding: 4px; border-radius: 999px; gap: 4px;
+    margin-bottom: 14px;
+    box-shadow: inset 2px 2px 5px rgba(41,32,117,0.1);
   }
   .seg-btn {
-    border: none; background: transparent; padding: 7px 14px; border-radius: 999px;
-    font-size: 12.5px; font-weight: 700; color: var(--muted); cursor: pointer; font-family: inherit;
+    border: none; background: transparent; padding: 8px 14px; border-radius: 999px;
+    font-size: 12px; font-weight: 800; color: var(--muted); cursor: pointer; font-family: inherit;
   }
-  .seg-btn.active { background: var(--primary); color: #fff; box-shadow: 0 2px 8px rgba(36,99,156,0.25); }
-
-  /* Buttons */
-  .btn-primary {
-    width: 100%; border: none; background: var(--primary); color: #fff;
-    padding: 13px; border-radius: 999px; font-size: 14px; font-weight: 800;
-    cursor: pointer; font-family: inherit; box-shadow: 0 4px 14px rgba(36,99,156,0.28);
-  }
-  .btn-primary:active { transform: scale(0.98); }
-  .btn-outline {
-    border: 1.5px solid var(--primary); background: #fff; color: var(--primary);
-    padding: 8px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit;
+  .seg-btn.active {
+    background: linear-gradient(145deg, #5846F6, #4332DC); color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(75, 57, 239, 0.3), inset 1px 1px 3px rgba(255,255,255,0.35);
   }
 
-  /* Milestone & Quick Toggle */
+  .btn-clay-primary {
+    width: 100%; border: none;
+    background: linear-gradient(145deg, #5846F6, #4332DC); color: #FFFFFF;
+    padding: 14px; border-radius: 999px; font-size: 14px; font-weight: 800;
+    cursor: pointer; font-family: inherit;
+    box-shadow: 0 10px 22px rgba(75, 57, 239, 0.3), inset 2px 2px 6px rgba(255,255,255,0.35), inset -2px -4px 8px rgba(24,16,98,0.35);
+  }
+  .btn-clay-outline {
+    border: none; background: var(--indigo-soft); color: var(--indigo);
+    padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 800; cursor: pointer; font-family: inherit;
+    box-shadow: inset 1px 1px 3px rgba(255,255,255,0.8);
+  }
+
+  /* Floating List Items (Recent / History Style in Reference) */
+  .clay-row-item {
+    background: var(--surface);
+    border-radius: 20px; padding: 12px 14px; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 12px;
+    box-shadow: 6px 8px 18px rgba(41, 32, 117, 0.06), inset 2px 2px 5px rgba(255,255,255,0.95), inset -2px -3px 6px rgba(75,57,239,0.05);
+  }
+  .row-sq {
+    width: 42px; height: 42px; border-radius: 14px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; color: #FFFFFF;
+  }
+
+  /* Milestone Items */
   .ms-item {
-    border: 1px solid var(--border); border-radius: 16px; padding: 12px; margin-bottom: 10px; background: #fff;
+    background: var(--bg-soft); border-radius: 20px; padding: 13px; margin-bottom: 10px;
+    box-shadow: inset 2px 2px 5px rgba(255,255,255,0.95), inset -2px -3px 6px rgba(75,57,239,0.07);
   }
   .ms-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
   .ms-btn {
-    padding: 9px; border-radius: 999px; border: 1.5px solid var(--border);
-    background: #F8FAFC; font-weight: 700; font-size: 12.5px; cursor: pointer; font-family: inherit;
-    color: var(--muted);
+    padding: 9px; border-radius: 999px; border: none;
+    background: #FFFFFF; font-weight: 800; font-size: 12px; cursor: pointer; font-family: inherit;
+    color: var(--muted); box-shadow: 0 3px 8px rgba(41,32,117,0.06);
   }
-  .ms-btn.yes.active { background: var(--green-soft); border-color: var(--green); color: var(--green); }
-  .ms-btn.no.active { background: var(--accent-soft); border-color: #D97706; color: #B45309; }
+  .ms-btn.yes.active { background: var(--emerald); color: #FFFFFF; box-shadow: 0 6px 14px rgba(16,185,129,0.3); }
+  .ms-btn.no.active { background: var(--amber); color: #FFFFFF; box-shadow: 0 6px 14px rgba(245,158,11,0.3); }
 
   /* Photo Grid */
-  .photo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .photo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .polaroid {
-    background: #fff; border: 1px solid var(--border); border-radius: 16px;
-    padding: 8px; box-shadow: 0 3px 10px rgba(0,0,0,0.04); cursor: pointer;
+    background: var(--surface); border-radius: 22px; padding: 10px;
+    box-shadow: var(--clay-shadow);
   }
   .polaroid-img {
-    width: 100%; aspect-ratio: 1/1; border-radius: 12px; object-fit: cover;
-    background: #E8F2FC; display: flex; align-items: center; justify-content: center;
-    font-size: 28px; color: var(--primary); overflow: hidden;
+    width: 100%; aspect-ratio: 1/1; border-radius: 16px;
+    background: var(--indigo-soft); display: flex; align-items: center; justify-content: center;
+    color: var(--indigo); overflow: hidden;
   }
   .polaroid-img img { width: 100%; height: 100%; object-fit: cover; }
 
-  /* Medical Timeline */
-  .med-card {
-    border: 1px solid var(--border); border-left: 4px solid var(--primary);
-    border-radius: 14px; padding: 11px 12px; margin-bottom: 10px; background: #fff; cursor: pointer;
-  }
-  .med-card.Lab { border-left-color: #DC2626; }
-  .med-card.Radiologi { border-left-color: #7C3AED; }
-  .med-card.Kelahiran { border-left-color: #16A34A; }
-
-  /* Bottom Navigation */
+  /* Bottom Navigation Bar (Royal Indigo 3D Pill) */
   .bottom-nav {
-    position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
-    background: #FFFFFF; border-top: 1px solid var(--border);
+    position: fixed; bottom: 10px; left: 12px; right: 12px; z-index: 50;
+    background: linear-gradient(145deg, #5644F5, #3B2AD1);
+    border-radius: 28px;
     display: flex; justify-content: space-around; align-items: center;
-    max-width: 560px; margin: 0 auto; height: 68px; padding: 0 6px;
-    box-shadow: 0 -4px 20px rgba(21,37,54,0.06);
+    max-width: 516px; margin: 0 auto; height: 68px; padding: 0 8px;
+    box-shadow: 0 14px 30px rgba(41, 32, 117, 0.34), inset 2px 2px 6px rgba(255,255,255,0.32), inset -2px -4px 8px rgba(20,12,86,0.4);
   }
   .nav-item {
     border: none; background: none; display: flex; flex-direction: column;
-    align-items: center; gap: 3px; color: var(--muted); font-size: 11px; font-weight: 700;
-    cursor: pointer; font-family: inherit; width: 64px;
+    align-items: center; gap: 4px; color: rgba(255,255,255,0.62); font-size: 11px; font-weight: 700;
+    cursor: pointer; font-family: inherit; width: 62px;
   }
-  .nav-item.active { color: var(--primary); }
-  .nav-item .ico { font-size: 20px; line-height: 1; }
+  .nav-item.active { color: #FFFFFF; }
   .nav-record {
-    width: 58px; height: 58px; border-radius: 50%; border: 4px solid #fff;
-    background: var(--primary); color: #fff; font-size: 22px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    transform: translateY(-16px); box-shadow: 0 8px 20px rgba(36,99,156,0.38); cursor: pointer;
+    width: 58px; height: 58px; border-radius: 22px; border: 3px solid #ECEAF9;
+    background: linear-gradient(145deg, #1ED497, #0DA371); color: #FFFFFF;
+    display: flex; align-items: center; justify-content: center;
+    transform: translateY(-18px);
+    box-shadow: 0 10px 22px rgba(16, 185, 129, 0.42), inset 2px 2px 5px rgba(255,255,255,0.45);
+    cursor: pointer;
   }
 
   /* Bottom Sheet & Modals */
   .overlay {
-    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); z-index: 90;
+    position: fixed; inset: 0; background: rgba(26, 22, 66, 0.55); backdrop-filter: blur(4px); z-index: 90;
     display: none; align-items: flex-end; justify-content: center;
   }
   .overlay.open { display: flex; }
   .sheet {
-    background: #F4F9FE; width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto;
-    border-radius: 26px 26px 0 0; padding: 16px 16px 24px;
-    animation: slideUp 0.22s ease;
+    background: var(--bg); width: 100%; max-width: 540px; max-height: 92vh; overflow-y: auto;
+    border-radius: 32px 32px 0 0; padding: 16px 18px 26px;
+    box-shadow: 0 -10px 30px rgba(26, 22, 66, 0.25);
+    animation: fadeSlide 0.22s ease;
   }
-  @keyframes slideUp { from{transform:translateY(40px);opacity:0} to{transform:none;opacity:1} }
-  .sheet-handle { width: 42px; height: 5px; background: #CBD5E1; border-radius: 99px; margin: 0 auto 12px; }
+  .sheet-handle { width: 44px; height: 5px; background: #C7C3E6; border-radius: 99px; margin: 0 auto 14px; }
 
   /* Numpad Measure */
-  .meas-boxes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .meas-boxes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 12px; }
   .meas-box {
-    background: #fff; border: 2px solid var(--border); border-radius: 16px;
-    padding: 10px; cursor: pointer;
+    background: #FFFFFF; border: 2px solid transparent; border-radius: 20px;
+    padding: 11px; cursor: pointer;
+    box-shadow: 6px 8px 16px rgba(41,32,117,0.06), inset 2px 2px 5px rgba(255,255,255,0.9);
   }
-  .meas-box.active { border-color: var(--primary); background: #F0F7FF; }
+  .meas-box.active { border-color: var(--indigo); background: #F4F2FF; }
   .meas-box .m-lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
   .meas-box .m-val { font-size: 20px; font-weight: 800; color: var(--text); margin-top: 4px; }
-  .numpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .numpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 12px; }
   .num-key {
-    background: #fff; border: 1px solid var(--border); border-radius: 14px;
+    background: #FFFFFF; border: none; border-radius: 18px;
     padding: 13px 0; font-size: 20px; font-weight: 800; color: var(--text); cursor: pointer;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.03); font-family: inherit;
+    box-shadow: 5px 7px 14px rgba(41,32,117,0.06), inset 2px 2px 5px rgba(255,255,255,0.95), inset -2px -3px 6px rgba(75,57,239,0.06);
+    font-family: inherit;
   }
-  .num-key:active { background: var(--primary-soft); }
+  .num-key:active { transform: scale(0.94); background: var(--indigo-soft); }
   .chip-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
   .pill-opt {
-    border: 1.5px solid var(--border); background: #fff; color: var(--text);
-    padding: 8px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit;
+    border: none; background: #FFFFFF; color: var(--text);
+    padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 800; cursor: pointer; font-family: inherit;
+    box-shadow: 4px 6px 12px rgba(41,32,117,0.05), inset 1px 1px 4px rgba(255,255,255,0.9);
   }
-  .pill-opt.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+  .pill-opt.active {
+    background: linear-gradient(145deg, #5846F6, #4332DC); color: #FFFFFF;
+    box-shadow: 0 6px 14px rgba(75, 57, 239, 0.28);
+  }
 
-  /* Form inputs */
+  /* Inputs */
   .inp, select.inp, textarea.inp {
-    width: 100%; padding: 11px 12px; border-radius: 12px;
-    border: 1.5px solid var(--border); background: #fff;
+    width: 100%; padding: 12px 14px; border-radius: 16px;
+    border: 1.5px solid var(--border); background: #FFFFFF;
     font-family: inherit; font-size: 13.5px; margin-bottom: 10px; color: var(--text);
+    box-shadow: inset 2px 2px 5px rgba(41,32,117,0.04);
   }
-  .lbl-sm { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  .lbl-sm { display: block; font-size: 12px; font-weight: 800; color: var(--muted); margin-bottom: 4px; }
 
   /* Chat / Grill-Me */
   .chat-bubble {
-    padding: 12px 14px; border-radius: 16px; margin-bottom: 10px; font-size: 13.5px; line-height: 1.5; max-width: 92%;
+    padding: 13px 15px; border-radius: 22px; margin-bottom: 10px; font-size: 13.5px; line-height: 1.55; max-width: 92%;
   }
-  .chat-ai { background: #fff; border: 1px solid var(--border); border-top-left-radius: 4px; }
-  .chat-user { background: var(--primary); color: #fff; margin-left: auto; border-top-right-radius: 4px; }
+  .chat-ai {
+    background: #FFFFFF; border-top-left-radius: 6px;
+    box-shadow: var(--clay-shadow);
+  }
+  .chat-user {
+    background: linear-gradient(145deg, #5846F6, #4332DC); color: #FFFFFF;
+    margin-left: auto; border-top-right-radius: 6px;
+    box-shadow: 0 8px 18px rgba(75, 57, 239, 0.26);
+  }
   .toast {
-    position: fixed; top: 74px; left: 50%; transform: translateX(-50%); z-index: 200;
-    background: #1E293B; color: #fff; padding: 10px 18px; border-radius: 999px;
-    font-size: 12.5px; font-weight: 700; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 200;
+    background: var(--indigo-deep); color: #FFFFFF; padding: 10px 18px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 800; display: none; box-shadow: 0 10px 24px rgba(26,22,66,0.3);
   }
 </style>
 </head>
 <body>
 <div class="app-shell">
 
-  <!-- TOP BAR -->
-  <header class="topbar">
-    <div class="profile-pill" onclick="triggerProfileUpload()" title="Klik untuk ganti foto wajah Nayu">
-      <div class="avatar-wrap">
-        <div id="profileAvatar" class="avatar-img">👧🏻</div>
-        <div class="avatar-cam">📷</div>
+  <!-- TOP ROYAL INDIGO HEADER -->
+  <div class="top-header-bg">
+    <header class="topbar">
+      <div class="profile-pill tactile" onclick="triggerProfileUpload()" title="Ketuk untuk ubah foto profil Nayu">
+        <div class="avatar-wrap">
+          <div id="profileAvatar" class="avatar-img">N</div>
+          <div class="avatar-cam">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </div>
+        </div>
+        <div>
+          <div class="profile-name">Nayu <span id="syncDot" class="sync-dot"></span></div>
+          <div class="profile-age" id="headerAgeText">Menghitung usia...</div>
+        </div>
       </div>
-      <div class="profile-meta">
-        <div class="profile-name">Nayu <span id="syncDot" class="sync-dot" title="Status Sinkronisasi"></span></div>
-        <div class="profile-age" id="headerAgeText">Menghitung usia...</div>
+      <input type="file" id="profileFileInput" accept="image/*" style="display:none" onchange="handleProfilePicChange(event)" />
+
+      <div class="top-actions">
+        <button class="clay-top-btn tactile" onclick="openRMModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>
+          <span>Kartu RM</span>
+        </button>
+        <button class="clay-top-icon tactile" onclick="openSettingsModal()" title="Pengaturan Akun & Cloud">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
       </div>
-    </div>
-    <input type="file" id="profileFileInput" accept="image/*" style="display:none" onchange="handleProfilePicChange(event)" />
+    </header>
+  </div>
 
-    <div class="top-actions">
-      <button class="icon-pill" onclick="openAlbumDirect()">📸 Album</button>
-      <button class="icon-pill" onclick="openRMModal()">🏥 RM</button>
-      <button class="icon-btn" onclick="openSettingsModal()" title="Pengaturan Cloud & PIN">⚙️</button>
-    </div>
-  </header>
+  <div id="toast" class="toast">Tersimpan</div>
 
-  <div id="toast" class="toast">Tersimpan!</div>
-
-  <!-- PAGE 1: HOME (DAILY AGE EXPLORER) -->
+  <!-- PAGE 1: HOME -->
   <section id="page-home" class="page active">
-    <div class="timeline-bar">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding:0 4px;">
-        <span style="font-size:12px;font-weight:800;">📅 Daily Age Explorer (WHO 30,4375 hr/bln)</span>
-        <span id="selectedDateBadge" style="font-size:11px;background:rgba(255,255,255,0.22);padding:2px 8px;border-radius:99px;font-weight:700;">Hari Ini</span>
+    <!-- Floating Deep Indigo 3D Hero Card -->
+    <div class="clay-hero-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-size:11px;font-weight:700;letter-spacing:0.5px;color:#C4BEFF;text-transform:uppercase;">Anaku Halmahera Pangayu</span>
+        <span style="background:rgba(16,185,129,0.22);color:#6EE7B7;padding:3px 10px;border-radius:999px;font-size:10.5px;font-weight:800;">WHO Girls</span>
+      </div>
+      <div id="dailyTitle" style="font-size:21px;font-weight:800;letter-spacing:-0.3px;">Usia 12 bulan 27 hari</div>
+      <div id="dailyTipBox" style="margin-top:10px;background:rgba(255,255,255,0.1);border-radius:16px;padding:10px 12px;font-size:12px;line-height:1.5;color:#EDE9FE;"></div>
+    </div>
+
+    <!-- 4 Clay Squircle Action Buttons -->
+    <div class="squircle-grid">
+      <div class="squircle-item tactile" onclick="openRecordSheet('measure')">
+        <div class="squircle-box sq-emerald">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg>
+        </div>
+        <span class="squircle-lbl">Ukur Nayu</span>
+      </div>
+      <div class="squircle-item tactile" onclick="openRecordSheet('sick')">
+        <div class="squircle-box sq-coral">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </div>
+        <span class="squircle-lbl">Sakit / RS</span>
+      </div>
+      <div class="squircle-item tactile" onclick="openAlbumDirect()">
+        <div class="squircle-box sq-indigo">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+        </div>
+        <span class="squircle-lbl">Album Wajah</span>
+      </div>
+      <div class="squircle-item tactile" onclick="goPage('log');switchLogSub('makan')">
+        <div class="squircle-box sq-cyan">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+        </div>
+        <span class="squircle-lbl">Menu Harian</span>
+      </div>
+    </div>
+
+    <!-- Daily Age Explorer & Antropometri -->
+    <div class="clay-card">
+      <div class="card-title">
+        <span>Daily Age Explorer</span>
+        <span id="selectedDateBadge" class="badge badge-indigo">Hari Ini</span>
       </div>
       <div id="timelineScroll" class="timeline-scroll"></div>
       <div class="jump-row">
-        <button class="jump-btn" onclick="jumpToMonth(0)">Lahir</button>
-        <button class="jump-btn" onclick="jumpToMonth(6)">6 Bln</button>
-        <button class="jump-btn" onclick="jumpToToday()">Hari Ini</button>
-        <button class="jump-btn" onclick="jumpToMonth(18)">18 Bln</button>
-        <button class="jump-btn" onclick="jumpToMonth(24)">24 Bln</button>
+        <button class="jump-btn tactile" onclick="jumpToMonth(0)">Lahir</button>
+        <button class="jump-btn tactile" onclick="jumpToMonth(6)">6 Bln</button>
+        <button class="jump-btn tactile" onclick="jumpToToday()">Hari Ini</button>
+        <button class="jump-btn tactile" onclick="jumpToMonth(18)">18 Bln</button>
+        <button class="jump-btn tactile" onclick="jumpToMonth(24)">24 Bln</button>
       </div>
-    </div>
-
-    <!-- Banner Album & Riwayat Penting -->
-    <div class="card" style="padding:12px 14px;background:linear-gradient(135deg,#FFF7ED,#FEF3C7);border-color:#FDE68A;display:flex;justify-content:space-between;align-items:center;gap:10px;">
-      <div>
-        <div style="font-size:12.5px;font-weight:800;color:#92400E;">📸 Album Perubahan Wajah Nayu</div>
-        <div style="font-size:11.5px;color:#B45309;">Simpan foto tiap bulan & putar Time-Lapse</div>
-      </div>
-      <button class="btn-outline" style="border-color:#D97706;color:#B45309;white-space:nowrap;" onclick="openAlbumDirect()">Buka Album</button>
-    </div>
-
-    <!-- Kartu Ringkasan Harian & WHO -->
-    <div class="card">
-      <div class="card-title">
-        <span id="dailyTitle">Nayu : Saya 12 bulan 27 hari</span>
-        <span class="badge badge-blue">WHO Girls</span>
-      </div>
-      <div class="stat-grid-3">
+      <div class="stat-grid-3" style="margin-top:14px;">
         <div class="stat-box">
           <div class="lbl">Berat Badan</div>
           <div class="val" id="actualWeight">9,1 kg</div>
@@ -395,48 +536,70 @@
           <div class="ideal" id="idealHead">Ideal: 44,5-46,3</div>
         </div>
       </div>
-      <div id="dailyTipBox" style="background:#F0F7FF;border-radius:14px;padding:11px 12px;font-size:12.5px;line-height:1.5;color:#1E3A5F;margin-top:8px;"></div>
     </div>
 
-    <!-- Kartu Quick Check Harian (<15 detik) -->
-    <div class="card">
+    <!-- CARD KHUSUS: KOMPAS PARENTING HARIAN -->
+    <div class="clay-card" id="kompasParentingCard">
       <div class="card-title">
-        <span>⚡ Quick Check Hari Ini (Bapak & Bunda)</span>
-        <span id="dailySavedBadge" class="badge badge-green" style="display:none;">✓ Tercatat</span>
+        <span>Kompas Parenting Harian</span>
+        <span class="badge badge-indigo" id="kpThemeBadge">Tema Harian</span>
+      </div>
+      <div class="chip-row" style="margin-bottom:12px;">
+        <button class="pill-opt active" id="kpModeNormal" onclick="setParentingMode('normal')">Kondisi Normal</button>
+        <button class="pill-opt" id="kpModeTantrum" onclick="setParentingMode('tantrum')">Tantrum / GTM</button>
+        <button class="pill-opt" id="kpModeTired" onclick="setParentingMode('tired')">Ortu Lelah</button>
+      </div>
+      <div id="kpContentArea"></div>
+    </div>
+
+    <!-- CARD PENGINGAT RUTIN: VITAMIN A & GIGI 6 BULAN -->
+    <div class="clay-card" id="routineReminderCard">
+      <div class="card-title">
+        <span>Jadwal Rutin Berkala</span>
+        <span class="badge badge-amber" id="routineNextBadge">Kemenkes & IDAI</span>
+      </div>
+      <div id="routineReminderList" style="display:grid;grid-template-columns:1fr 1fr;gap:9px;"></div>
+    </div>
+
+    <!-- Quick Check Harian -->
+    <div class="clay-card">
+      <div class="card-title">
+        <span>Quick Check Hari Ini</span>
+        <span id="dailySavedBadge" class="badge badge-emerald" style="display:none;">Tercatat</span>
       </div>
       <label class="lbl-sm">Nafsu Makan Hari Ini</label>
       <div class="chip-row" id="eatChips">
-        <button class="pill-opt active" onclick="setDailyField('eat_status','Lahap',this)">😋 Lahap</button>
-        <button class="pill-opt" onclick="setDailyField('eat_status','Biasa',this)">🙂 Biasa</button>
-        <button class="pill-opt" onclick="setDailyField('eat_status','GTM',this)">😣 GTM</button>
+        <button class="pill-opt active" onclick="setDailyField('eat_status','Lahap',this)">Lahap</button>
+        <button class="pill-opt" onclick="setDailyField('eat_status','Biasa',this)">Biasa</button>
+        <button class="pill-opt" onclick="setDailyField('eat_status','GTM',this)">GTM / Menolak</button>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-        <button id="vitD3Btn" class="pill-opt active" onclick="toggleDailyBool('vit_d3', this)">☀️ Vit D3: Sudah</button>
-        <button id="stimBtn" class="pill-opt" onclick="toggleDailyBool('stim_done', this)">🧩 Stimulasi: Belum</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+        <button id="vitD3Btn" class="pill-opt active" onclick="toggleDailyBool('vit_d3', this)">Vit D3: Sudah</button>
+        <button id="stimBtn" class="pill-opt" onclick="toggleDailyBool('stim_done', this)">Stimulasi: Belum</button>
       </div>
-      <button class="btn-primary" style="padding:10px;font-size:13px;" onclick="saveDailyQuickCheck()">Simpan Catatan Hari Ini</button>
+      <button class="btn-clay-primary tactile" style="padding:11px;font-size:13px;" onclick="saveDailyQuickCheck()">Simpan Catatan Hari Ini</button>
     </div>
 
-    <!-- Kartu Nutrisi WHO, Brain Food, Vitamin & Pola Didik -->
-    <div class="card">
-      <div class="card-title"><span>🥗 Nutrisi WHO, Brain Food & Pola Didik</span></div>
-      <div class="calorie-hero">
-        <div class="sub">Kebutuhan Kalori Harian (AKG Kemenkes/IDAI)</div>
-        <div class="big" id="dailyCalorieVal">1.350 kkal/hari</div>
-        <div class="sub" id="dailyCalorieSub">Protein 20g • Lemak 40g • Karbo 215g • Air 1.150 ml</div>
+    <!-- Nutrisi WHO, Brain Food & Vitamin -->
+    <div class="clay-card">
+      <div class="card-title"><span>Nutrisi WHO & Brain Food</span></div>
+      <div class="clay-indigo-card" style="text-align:center;padding:15px;">
+        <div style="font-size:11.5px;opacity:0.9;font-weight:700;">Kebutuhan Kalori Harian (AKG Kemenkes/IDAI)</div>
+        <div id="dailyCalorieVal" style="font-size:27px;font-weight:800;margin:3px 0;">1.350 kkal/hari</div>
+        <div id="dailyCalorieSub" style="font-size:11.5px;opacity:0.92;font-weight:600;">Protein 20g • Lemak 40g • Karbo 215g • Air 1.150 ml</div>
       </div>
       <details class="acc" open>
-        <summary>🧠 Brain Food & Aturan Makan (WHO + Tradisi Yahudi & Islam) <span>▾</span></summary>
+        <summary><span>Aturan Brain Food & Jeda Daging-Susu</span><span>+</span></summary>
         <ul>
           <li><b>Protein Hewani Wajib:</b> Telur (1 btr), ikan kembung/salmon, hati ayam, daging sapi (sumber zat besi & kolin otak).</li>
-          <li><b>Jeda Daging & Susu (1-2 Jam):</b> Kalsium susu menghambat penyerapan zat besi daging. Pisahkan jamnya agar penyerapan maksimal.</li>
+          <li><b>Jeda Daging & Susu (1-2 Jam):</b> Kalsium susu menghambat penyerapan zat besi daging. Pisahkan jamnya agar penyerapan optimal.</li>
           <li><b>Lemak Sehat Otak:</b> Minyak zaitun, mentega tawar, alpukat, santan (1 sdt = 5 g).</li>
-          <li><b>Takaran Dapur (URT):</b> Nasi 8 sdm (80 g), Ayam/Ikan 1 ptg (40 g), Sayur ¼ mangkok (25 g), Buah potong utuh (bukan jus).</li>
-          <li><b>Hindari:</b> Ultra-proses, gula/garam berlebih, & makanan bulat keras (risiko tersedak &lt; 4 th).</li>
+          <li><b>Takaran Dapur (URT):</b> Nasi 8 sdm (80 g), Ayam/Ikan 1 ptg (40 g), Sayur 1/4 mangkok (25 g), Buah potong utuh.</li>
+          <li><b>Keamanan Pangan:</b> Bebas ultra-proses, gula/garam berlebih, & makanan bulat keras (risiko tersedak &lt; 4 th).</li>
         </ul>
       </details>
       <details class="acc">
-        <summary>💊 Vitamin Rekomendasi WHO & Dampaknya ke Otak <span>▾</span></summary>
+        <summary><span>Vitamin Rekomendasi WHO & Dampak ke Otak</span><span>+</span></summary>
         <ul>
           <li><b>Vitamin D3 (Teorol/harian):</b> Penyerapan kalsium tulang & benteng imunitas paru/pernapasan.</li>
           <li><b>Zat Besi (Fe):</b> Pembawa oksigen otak; mencegah anemia yang menurunkan IQ & fokus.</li>
@@ -446,41 +609,41 @@
         </ul>
       </details>
       <details class="acc">
-        <summary>✨ Stimulasi SDIDTK & Pola Didik IQ • EQ • SQ <span>▾</span></summary>
+        <summary><span>Stimulasi SDIDTK & IQ • EQ • SQ</span><span>+</span></summary>
         <ul id="stimListHome"></ul>
       </details>
     </div>
   </section>
 
-  <!-- PAGE 2: LOG (MAKAN, MEDIS & VAKSIN, ALBUM FOTO) -->
-  <section id="page-log" class="page">
+  <!-- PAGE 2: LOG (MEDIS & VAKSIN, ALBUM FOTO, LOG MAKAN 7 HARI) -->
+  <section id="page-log" class="page page-normal">
     <div class="seg-ctrl" style="width:100%;display:grid;grid-template-columns:repeat(3,1fr);">
-      <button class="seg-btn active" id="subtab-medis" onclick="switchLogSub('medis')">🏥 Medis & Vaksin</button>
-      <button class="seg-btn" id="subtab-album" onclick="switchLogSub('album')">📸 Album Foto</button>
-      <button class="seg-btn" id="subtab-makan" onclick="switchLogSub('makan')">🥣 Log Makan</button>
+      <button class="seg-btn active" id="subtab-medis" onclick="switchLogSub('medis')">Medis & Vaksin</button>
+      <button class="seg-btn" id="subtab-album" onclick="switchLogSub('album')">Album Foto</button>
+      <button class="seg-btn" id="subtab-makan" onclick="switchLogSub('makan')">Menu 7 Hari</button>
     </div>
 
     <!-- SUB 1: MEDIS & VAKSIN -->
     <div id="log-medis">
-      <div class="card">
+      <div class="clay-card">
         <div class="card-title">
-          <span>💉 Status Imunisasi Nayu (IDAI)</span>
-          <span class="badge badge-green" id="vacCountBadge">14 Selesai</span>
+          <span>Status Imunisasi Nayu</span>
+          <span class="badge badge-emerald" id="vacCountBadge">14 Selesai</span>
         </div>
-        <div style="background:#FEF3C7;border-radius:12px;padding:10px 12px;font-size:12px;color:#92400E;margin-bottom:10px;font-weight:700;">
-          🔔 Jadwal Bulan Depan (Jan 2027): <b>Varicella</b> & <b>Hepatitis A</b> • Feb 2027: <b>Vitamin A</b>
+        <div style="background:var(--amber-soft);border-radius:16px;padding:11px 13px;font-size:12px;color:#92400E;margin-bottom:12px;font-weight:700;">
+          Jadwal Bulan Depan (Jan 2027): <b>Varicella</b> & <b>Hepatitis A</b> • Feb 2027: <b>Vitamin A</b>
         </div>
         <div id="vaccineList"></div>
       </div>
 
-      <div class="card">
+      <div class="clay-card">
         <div class="card-title">
-          <span>🩺 Kronologi Rekam Medis & Lab</span>
-          <button class="btn-outline" style="padding:5px 10px;font-size:11.5px;" onclick="openRecordSheet('sick')">+ Sakit / RS</button>
+          <span>Kronologi Rekam Medis & Lab</span>
+          <button class="btn-clay-outline tactile" onclick="openRecordSheet('sick')">+ Sakit / RS</button>
         </div>
-        <div style="background:#FEF2F2;border:1px solid #FECACA;border-radius:12px;padding:10px;margin-bottom:10px;">
-          <div style="font-size:11.5px;font-weight:800;color:#991B1B;margin-bottom:4px;">📉 Tren Pemulihan Leukosit (Pneumonia Des 2025)</div>
-          <canvas id="wbcChart" height="90"></canvas>
+        <div class="clay-deep-card" style="padding:14px;margin-bottom:12px;">
+          <div style="font-size:11.5px;font-weight:800;color:#C4BEFF;margin-bottom:6px;">Tren Pemulihan Leukosit (Pneumonia Des 2025)</div>
+          <canvas id="wbcChart" height="95"></canvas>
         </div>
         <div class="chip-row" id="medFilterRow">
           <button class="pill-opt active" onclick="filterMed('Semua',this)">Semua</button>
@@ -495,61 +658,45 @@
 
     <!-- SUB 2: ALBUM FOTO -->
     <div id="log-album" style="display:none;">
-      <div class="card">
+      <div class="clay-card">
         <div class="card-title">
-          <span>📸 Album Wajah Nayu (0–24 Bulan)</span>
-          <button class="btn-outline" style="padding:5px 10px;font-size:11.5px;" onclick="playTimelapse()">▶ Time-Lapse</button>
+          <span>Album Wajah Nayu (0–24 Bulan)</span>
+          <button class="btn-clay-outline tactile" onclick="playTimelapse()">Putar Time-Lapse</button>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
           <select id="photoMonthSelect" class="inp" style="margin:0;"></select>
-          <button class="btn-primary" style="padding:10px;font-size:12.5px;" onclick="document.getElementById('monthlyPhotoInput').click()">+ Upload Foto</button>
+          <button class="btn-clay-primary tactile" style="padding:11px;font-size:12.5px;" onclick="document.getElementById('monthlyPhotoInput').click()">+ Upload Foto</button>
           <input type="file" id="monthlyPhotoInput" accept="image/*" style="display:none" onchange="handleMonthlyPhotoUpload(event)" />
         </div>
-        <div id="timelapseStage" style="display:none;text-align:center;margin-bottom:12px;background:#0F172A;border-radius:16px;padding:12px;color:#fff;">
-          <img id="timelapseImg" style="width:220px;height:220px;object-fit:cover;border-radius:14px;" />
-          <div id="timelapseLabel" style="margin-top:8px;font-weight:800;font-size:14px;"></div>
-          <button class="btn-outline" style="margin-top:8px;background:#fff;" onclick="stopTimelapse()">⏹ Tutup</button>
+        <div id="timelapseStage" class="clay-deep-card" style="display:none;text-align:center;margin-bottom:14px;padding:16px;">
+          <img id="timelapseImg" style="width:220px;height:220px;object-fit:cover;border-radius:20px;box-shadow:0 8px 20px rgba(0,0,0,0.4);" />
+          <div id="timelapseLabel" style="margin-top:10px;font-weight:800;font-size:14px;"></div>
+          <button class="btn-clay-outline tactile" style="margin-top:10px;" onclick="stopTimelapse()">Tutup Pemutar</button>
         </div>
         <div id="photoGrid" class="photo-grid"></div>
       </div>
     </div>
 
-    <!-- SUB 3: LOG MAKAN -->
+    <!-- SUB 3: LOG MAKAN (ROTASI 7 HARI KEMENKES & BALITA-KU) -->
     <div id="log-makan" style="display:none;">
-      <div class="card">
-        <div class="card-title"><span>🥣 Contoh Pola Makan Harian Nayu (13 Bln)</span></div>
-        <div style="font-size:12.5px;line-height:1.65;color:#334155;">
-          <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
-            <div><b>07:30 • Sarapan</b><br><span style="color:var(--muted);">Nasi tim lembut + Telur orak-arik + Bayam</span></div>
-            <b style="color:var(--primary);">240 kkal</b>
-          </div>
-          <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
-            <div><b>10:00 • Selingan Pagi</b><br><span style="color:var(--muted);">Alpukat potong + Keju parut</span></div>
-            <b style="color:var(--primary);">150 kkal</b>
-          </div>
-          <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
-            <div><b>12:30 • Makan Siang</b><br><span style="color:var(--muted);">Nasi + Ikan kembung + Sup wortel (Jeda susu 2 jam)</span></div>
-            <b style="color:var(--primary);">310 kkal</b>
-          </div>
-          <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
-            <div><b>15:30 • Selingan Sore</b><br><span style="color:var(--muted);">Pisang ambon potong</span></div>
-            <b style="color:var(--primary);">105 kkal</b>
-          </div>
-          <div style="display:flex;justify-content:space-between;padding:8px 0;">
-            <div><b>18:00 • Makan Malam</b><br><span style="color:var(--muted);">Nasi + Hati ayam tumis mentega + Brokoli</span></div>
-            <b style="color:var(--primary);">295 kkal</b>
-          </div>
+      <div class="clay-card">
+        <div class="card-title">
+          <span id="mealDayTitle">Jadwal Menu Harian</span>
+          <button class="btn-clay-outline tactile" onclick="cycleMealDay()">Ganti Ide Menu</button>
         </div>
+        <div id="mealTotalsBanner" class="clay-indigo-card" style="padding:12px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;"></div>
+        <div id="antiGtmBanner" style="display:none;background:var(--amber-soft);border-radius:16px;padding:11px 13px;margin-bottom:12px;font-size:12px;color:#92400E;line-height:1.5;"></div>
+        <div id="mealScheduleList"></div>
       </div>
     </div>
   </section>
 
-  <!-- PAGE 3: TUMBUH (RINGKASAN SEDERHANA, KURVA WHO, MILESTONE) -->
-  <section id="page-tumbuh" class="page">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+  <!-- PAGE 3: TUMBUH -->
+  <section id="page-tumbuh" class="page page-normal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
       <div>
-        <div style="font-size:22px;font-weight:800;">Tumbuh</div>
-        <div style="font-size:12.5px;color:var(--muted);font-weight:600;">Ringkasan sederhana & Kurva WHO Nayu</div>
+        <div style="font-size:22px;font-weight:800;letter-spacing:-0.4px;">Tumbuh Kembang</div>
+        <div style="font-size:12px;color:var(--muted);font-weight:700;">Ringkasan sederhana & Kurva WHO Nayu</div>
       </div>
       <div class="seg-ctrl" style="margin:0;">
         <button class="seg-btn active" id="sumWeekBtn" onclick="switchSummary('week')">Minggu ini</button>
@@ -557,71 +704,92 @@
       </div>
     </div>
 
-    <div class="card">
+    <div class="clay-card">
       <div class="card-title">
-        <span>📋 Ringkasan untuk Bapak & Bunda</span>
-        <span class="badge badge-green" id="whoStatusBadge">Berat Normal</span>
+        <span>Ringkasan untuk Bapak & Bunda</span>
+        <span class="badge badge-emerald" id="whoStatusBadge">Berat Normal</span>
       </div>
-      <p id="plainSummaryText" style="font-size:13.5px;line-height:1.65;color:#243B53;margin:0;"></p>
+      <p id="plainSummaryText" style="font-size:13.5px;line-height:1.65;color:var(--text);margin:0;"></p>
     </div>
 
-    <div class="card">
-      <div class="card-title">
-        <span>📈 Kurva Pertumbuhan WHO (Perempuan)</span>
-        <div class="seg-ctrl" style="margin:0;padding:2px;">
-          <button class="seg-btn active" id="chartWfaBtn" style="padding:4px 10px;font-size:11px;" onclick="renderWHOChart('wfa')">BB/U</button>
-          <button class="seg-btn" id="chartLhfaBtn" style="padding:4px 10px;font-size:11px;" onclick="renderWHOChart('lhfa')">PB/U</button>
+    <div class="clay-deep-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span style="font-size:14.5px;font-weight:800;">Kurva Pertumbuhan WHO</span>
+        <div style="display:inline-flex;background:rgba(255,255,255,0.14);padding:3px;border-radius:999px;gap:4px;">
+          <button id="chartWfaBtn" style="border:none;background:#FFFFFF;color:#292075;padding:4px 11px;border-radius:999px;font-size:11px;font-weight:800;cursor:pointer;" onclick="renderWHOChart('wfa')">BB/U</button>
+          <button id="chartLhfaBtn" style="border:none;background:transparent;color:#FFFFFF;padding:4px 11px;border-radius:999px;font-size:11px;font-weight:800;cursor:pointer;" onclick="renderWHOChart('lhfa')">PB/U</button>
         </div>
       </div>
-      <canvas id="whoChart" height="210"></canvas>
-      <div style="font-size:11px;color:var(--muted);margin-top:8px;">
-        Standar WHO 2006 (Perempuan 0–24 bln). Titik penuh = Posyandu/Klinik, titik berongga = Rumah.
+      <canvas id="whoChart" height="215"></canvas>
+      <div style="font-size:11px;color:#C4BEFF;margin-top:8px;">
+        Standar WHO 2006 (Perempuan, 30,4375 hr/bln). Titik penuh = Posyandu/Klinik, titik berongga = Rumah.
       </div>
     </div>
 
-    <div class="card">
+    <div class="clay-card">
       <div class="card-title">
-        <span>🌟 Ceklis Milestone (12–17 Bulan)</span>
+        <span id="msCardTitle">Ceklis Milestone SDIDTK</span>
         <span class="badge badge-amber" id="msProgressBadge">7/8 Selesai</span>
+      </div>
+      <div class="chip-row" id="msBandChips">
+        <button class="pill-opt active" onclick="selectMsBand('12-17 bln',this)">12-17 Bln</button>
+        <button class="pill-opt" onclick="selectMsBand('18-23 bln',this)">18-23 Bln</button>
+        <button class="pill-opt" onclick="selectMsBand('24-35 bln',this)">24-35 Bln</button>
+        <button class="pill-opt" onclick="selectMsBand('36-47 bln',this)">36-47 Bln</button>
+        <button class="pill-opt" onclick="selectMsBand('48-72 bln',this)">48-72 Bln</button>
       </div>
       <div id="milestoneList"></div>
     </div>
   </section>
 
-  <!-- PAGE 4: GRILL-ME DINAMIS (BAPAK & BUNDA) -->
-  <section id="page-grill" class="page">
-    <div class="card" style="background:linear-gradient(135deg,#24639C,#3882C4);color:#fff;">
-      <div style="font-size:11.5px;font-weight:700;opacity:0.9;" id="grillThemeLabel">Tema Hari Ini</div>
-      <div style="font-size:18px;font-weight:800;margin:4px 0;">💬 Grill-Me Bapak & Bunda</div>
-      <div style="font-size:12.5px;opacity:0.92;line-height:1.45;">
-        Pertanyaan berubah otomatis tiap hari (Nutrisi, Stimulasi IQ-EQ-SQ, Tidur/Imunitas, + Pantau Riwayat Sakit Nayu).
+  <!-- PAGE 4: GRILL-ME DINAMIS -->
+  <section id="page-grill" class="page page-normal">
+    <div class="clay-deep-card">
+      <div style="font-size:11px;font-weight:700;color:#C4BEFF;text-transform:uppercase;" id="grillThemeLabel">Tema Hari Ini</div>
+      <div style="font-size:19px;font-weight:800;margin:4px 0;">Grill-Me Bapak & Bunda</div>
+      <div style="font-size:12.5px;color:#E0DCFF;line-height:1.5;">
+        Dialog reflektif harian untuk memantau nutrisi, stimulasi IQ-EQ-SQ, pola asuh, dan kondisi kesehatan Nayu.
       </div>
     </div>
     <div id="grillChatArea"></div>
-    <div id="grillOptionsArea" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;"></div>
+    <div id="grillOptionsArea" style="display:flex;flex-direction:column;gap:9px;margin-top:8px;"></div>
   </section>
 
-  <!-- BOTTOM NAV -->
+  <!-- BOTTOM NAVIGATION BAR -->
   <nav class="bottom-nav">
-    <button class="nav-item active" id="nav-home" onclick="goPage('home')"><span class="ico">🏠</span><span>Home</span></button>
-    <button class="nav-item" id="nav-log" onclick="goPage('log')"><span class="ico">📋</span><span>Log</span></button>
-    <button class="nav-record" onclick="openRecordSheet('measure')" title="Catat Ukuran / Sakit">✏️</button>
-    <button class="nav-item" id="nav-tumbuh" onclick="goPage('tumbuh')"><span class="ico">🌱</span><span>Tumbuh</span></button>
-    <button class="nav-item" id="nav-grill" onclick="goPage('grill')"><span class="ico">💬</span><span>Grill-Me</span></button>
+    <button class="nav-item active" id="nav-home" onclick="goPage('home')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="nav-item" id="nav-log" onclick="goPage('log')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      <span>Log</span>
+    </button>
+    <button class="nav-record tactile" onclick="openRecordSheet('measure')" title="Catat Ukuran atau Sakit">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+    <button class="nav-item" id="nav-tumbuh" onclick="goPage('tumbuh')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+      <span>Tumbuh</span>
+    </button>
+    <button class="nav-item" id="nav-grill" onclick="goPage('grill')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>Grill-Me</span>
+    </button>
   </nav>
 
 </div>
 
-<!-- SHEET: CATAT (UKUR NAYU & SAKIT/RS) -->
+<!-- SHEET: CATAT (UKUR NAYU & SAKIT/RS + PROTOKOL DIARE) -->
 <div id="recordOverlay" class="overlay" onclick="if(event.target===this) closeOverlay('recordOverlay')">
   <div class="sheet">
     <div class="sheet-handle"></div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
       <div class="seg-ctrl" style="margin:0;">
-        <button class="seg-btn active" id="recTabMeasure" onclick="switchRecordTab('measure')">📏 Ukur Nayu</button>
-        <button class="seg-btn" id="recTabSick" onclick="switchRecordTab('sick')">🏥 Sakit / Masuk RS</button>
+        <button class="seg-btn active" id="recTabMeasure" onclick="switchRecordTab('measure')">Ukur Nayu</button>
+        <button class="seg-btn" id="recTabSick" onclick="switchRecordTab('sick')">Sakit / Masuk RS</button>
       </div>
-      <button class="icon-btn" onclick="closeOverlay('recordOverlay')">✕</button>
+      <button class="btn-clay-outline" style="padding:7px 12px;" onclick="closeOverlay('recordOverlay')">Tutup</button>
     </div>
 
     <!-- FORM UKUR -->
@@ -652,7 +820,7 @@
         <button class="num-key" onclick="numPress('9')">9</button>
         <button class="num-key" onclick="numPress(',')">,</button>
         <button class="num-key" onclick="numPress('0')">0</button>
-        <button class="num-key" onclick="numPress('del')">⌫</button>
+        <button class="num-key" onclick="numPress('del')">Hapus</button>
       </div>
       <div class="chip-row" id="dateChips">
         <button class="pill-opt active" onclick="setMeasDate('today',this)">Hari ini</button>
@@ -660,11 +828,11 @@
         <input type="date" id="customMeasDate" class="pill-opt" style="padding:6px 10px;" onchange="measState.date=this.value" />
       </div>
       <div class="chip-row" id="locChips">
-        <button class="pill-opt" onclick="setMeasLoc('Rumah',this)">🏠 Rumah</button>
-        <button class="pill-opt active" onclick="setMeasLoc('Posyandu',this)">🏥 Posyandu</button>
-        <button class="pill-opt" onclick="setMeasLoc('Klinik',this)">🩺 Klinik</button>
+        <button class="pill-opt" onclick="setMeasLoc('Rumah',this)">Rumah</button>
+        <button class="pill-opt active" onclick="setMeasLoc('Posyandu',this)">Posyandu</button>
+        <button class="pill-opt" onclick="setMeasLoc('Klinik',this)">Klinik</button>
       </div>
-      <button class="btn-primary" onclick="saveMeasurement()">Simpan Pengukuran</button>
+      <button class="btn-clay-primary tactile" onclick="saveMeasurement()">Simpan Pengukuran</button>
     </div>
 
     <!-- FORM SAKIT / RS -->
@@ -672,33 +840,43 @@
       <label class="lbl-sm">Tanggal Kejadian / Kunjungan</label>
       <input type="date" id="sickDate" class="inp" />
       <label class="lbl-sm">Kategori</label>
-      <select id="sickCategory" class="inp">
+      <select id="sickCategory" class="inp" onchange="toggleDiarrheaBox()">
         <option value="Sakit/RS">Rawat Inap / IGD / Sakit Baru</option>
+        <option value="Diare/Pencernaan">Diare / Muntah (Cek Protokol Dehidrasi)</option>
         <option value="Vaksin/Poli">Kontrol DSA / Poli Anak</option>
         <option value="Lab">Hasil Laboratorium</option>
         <option value="Radiologi">Hasil Radiologi / Rontgen</option>
       </select>
+
+      <div id="diarrheaProtocolBox" style="display:none;background:var(--coral-soft);border-radius:18px;padding:12px 14px;margin-bottom:12px;color:#881337;font-size:12px;line-height:1.55;">
+        <div style="font-weight:800;margin-bottom:4px;">Protokol Diare Akut & 5 Tanda Bahaya ke Dokter:</div>
+        <ul style="margin:0;padding-left:16px;">
+          <li>Teruskan ASI/cairan & oralit; <b>jangan beri obat penghenti diare</b> tanpa resep DSA.</li>
+          <li><b>Segera ke RS jika:</b> (1) BAB berdarah/lendir, (2) Tidak pipis 6–8 jam / menangis tanpa air mata, (3) Demam &ge; 38,5°C &gt; 2 hari, (4) Muntah terus-menerus, (5) Nyeri perut hebat.</li>
+        </ul>
+      </div>
+
       <label class="lbl-sm">Judul / Keluhan Utama</label>
-      <input type="text" id="sickTitle" class="inp" placeholder="Misal: Demam 38,5°C & Batuk Pilek" />
+      <input type="text" id="sickTitle" class="inp" placeholder="Misal: Demam 38,5 C & Batuk Pilek" />
       <label class="lbl-sm">Rumah Sakit / Klinik & Dokter</label>
       <input type="text" id="sickFacility" class="inp" placeholder="RSIA Puri Bunda — dr. Mohammad Muchlis, Sp.A" />
       <label class="lbl-sm">Detail Gejala, Suhu, Dosis Obat, / Hasil Lab</label>
-      <textarea id="sickSummary" class="inp" rows="3" placeholder="Catat suhu tertinggi, obat yang diberikan, atau saran dokter..."></textarea>
-      <button class="btn-primary" onclick="saveMedicalRecord()">Simpan ke Rekam Medis Nayu</button>
+      <textarea id="sickSummary" class="inp" rows="3" placeholder="Catat suhu tertinggi, frekuensi BAB/pipis, obat, atau saran dokter..."></textarea>
+      <button class="btn-clay-primary tactile" onclick="saveMedicalRecord()">Simpan ke Rekam Medis Nayu</button>
     </div>
   </div>
 </div>
 
-<!-- MODAL: DETAIL MEDIS -->
+<!-- MODAL: DETAIL MEDIS / RESEP -->
 <div id="medDetailOverlay" class="overlay" onclick="if(event.target===this) closeOverlay('medDetailOverlay')">
   <div class="sheet">
     <div class="sheet-handle"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <div style="font-weight:800;font-size:16px;" id="mdTitle">Detail Rekam Medis</div>
-      <button class="icon-btn" onclick="closeOverlay('medDetailOverlay')">✕</button>
+      <div style="font-weight:800;font-size:16px;" id="mdTitle">Detail</div>
+      <button class="btn-clay-outline" style="padding:6px 12px;" onclick="closeOverlay('medDetailOverlay')">Tutup</button>
     </div>
-    <div id="mdMeta" style="font-size:12px;color:var(--muted);margin-bottom:10px;"></div>
-    <div id="mdBody" style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:12px;font-size:13px;"></div>
+    <div id="mdMeta" style="font-size:12px;color:var(--muted);margin-bottom:10px;font-weight:700;"></div>
+    <div id="mdBody" class="clay-card" style="padding:14px;font-size:13px;margin-bottom:0;"></div>
   </div>
 </div>
 
@@ -706,68 +884,63 @@
 <div id="rmOverlay" class="overlay" onclick="if(event.target===this) closeOverlay('rmOverlay')">
   <div class="sheet">
     <div class="sheet-handle"></div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <div style="font-weight:800;font-size:16px;">🏥 Kartu Multi-RM Nayu</div>
-      <button class="icon-btn" onclick="closeOverlay('rmOverlay')">✕</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <div style="font-weight:800;font-size:16px;">Kartu Multi-RM Nayu</div>
+      <button class="btn-clay-outline" style="padding:6px 12px;" onclick="closeOverlay('rmOverlay')">Tutup</button>
     </div>
-    <div class="card" style="margin-bottom:10px;">
-      <div style="font-weight:800;font-size:14px;">Anaku Halmahera Pangayu (Nayu)</div>
-      <div style="font-size:12px;color:var(--muted);margin-top:2px;">Lahir: 4 Nov 2025 (Perempuan • NCB • 2.620g / 47cm / 33,7cm)</div>
-      <div style="font-size:12px;color:var(--muted);">Orang Tua: Bapak Hasbih & Bunda Merinda Ayu Aisyah</div>
-      <div style="margin-top:8px;"><span class="badge badge-red">⚠️ Riwayat NICU/ICU Pneumonia (Des 2025)</span></div>
+    <div class="clay-deep-card" style="margin-bottom:12px;">
+      <div style="font-weight:800;font-size:15px;">Anaku Halmahera Pangayu (Nayu)</div>
+      <div style="font-size:12px;color:#E0DCFF;margin-top:4px;">Lahir: 4 Nov 2025 (Perempuan • NCB • 2.620g / 47cm / 33,7cm)</div>
+      <div style="font-size:12px;color:#E0DCFF;">Orang Tua: Bapak Hasbih & Bunda Merinda Ayu Aisyah</div>
+      <div style="margin-top:10px;"><span class="badge badge-coral">Riwayat NICU/ICU Pneumonia (Des 2025)</span></div>
     </div>
-    <div class="card" style="padding:12px;">
-      <div style="padding:8px 0;border-bottom:1px solid var(--border);"><b>RSIA Puri Bunda Malang</b><br><span style="font-size:12.5px;color:var(--primary);font-weight:800;">No. RM: 153917</span> • dr. Mohammad Muchlis, Sp.A</div>
-      <div style="padding:8px 0;border-bottom:1px solid var(--border);"><b>RSIA Melati Husada Malang</b><br><span style="font-size:12.5px;color:var(--primary);font-weight:800;">No. RM: 198765</span> • dr. Centaura Nailla A.C., Sp.A</div>
-      <div style="padding:8px 0;"><b>RSU Permata Bunda Malang</b><br><span style="font-size:12.5px;color:var(--primary);font-weight:800;">SKL: 0009/RM-SKL/11/2025</span> • dr. Agus Suhartono, Sp.OG</div>
+    <div class="clay-card" style="padding:14px;margin-bottom:0;">
+      <div style="padding:8px 0;border-bottom:1px solid var(--border);"><b>RSIA Puri Bunda Malang</b><br><span style="font-size:12.5px;color:var(--indigo);font-weight:800;">No. RM: 153917</span> • dr. Mohammad Muchlis, Sp.A</div>
+      <div style="padding:8px 0;border-bottom:1px solid var(--border);"><b>RSIA Melati Husada Malang</b><br><span style="font-size:12.5px;color:var(--indigo);font-weight:800;">No. RM: 198765</span> • dr. Centaura Nailla A.C., Sp.A</div>
+      <div style="padding:8px 0;"><b>RSU Permata Bunda Malang</b><br><span style="font-size:12.5px;color:var(--indigo);font-weight:800;">SKL: 0009/RM-SKL/11/2025</span> • dr. Agus Suhartono, Sp.OG</div>
     </div>
   </div>
 </div>
 
-<!-- MODAL: SETTINGS (AKUN & KONEKSI CLOUD) -->
+<!-- MODAL: SETTINGS -->
 <div id="settingsOverlay" class="overlay" onclick="if(event.target===this) closeOverlay('settingsOverlay')">
   <div class="sheet">
     <div class="sheet-handle"></div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <div style="font-weight:800;font-size:16px;">⚙️ Akun & Koneksi Google Sheets</div>
-      <button class="icon-btn" onclick="closeOverlay('settingsOverlay')">✕</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <div style="font-weight:800;font-size:16px;">Akun & Koneksi Google Sheets</div>
+      <button class="btn-clay-outline" style="padding:6px 12px;" onclick="closeOverlay('settingsOverlay')">Tutup</button>
     </div>
-    <div class="card" style="padding:12px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+    <div class="clay-card" style="padding:14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
       <div>
-        <div style="font-size:11.5px;color:var(--muted);font-weight:700;">Masuk Sebagai</div>
-        <div id="loggedUserDisplay" style="font-size:14px;font-weight:800;color:var(--primary);">Belum login</div>
+        <div style="font-size:11px;color:var(--muted);font-weight:700;">Masuk Sebagai</div>
+        <div id="loggedUserDisplay" style="font-size:14px;font-weight:800;color:var(--indigo);">Belum login</div>
       </div>
-      <button id="logoutBtn" class="btn-outline" style="border-color:var(--red);color:var(--red);display:none;" onclick="logoutUser()">Keluar</button>
+      <button id="logoutBtn" class="btn-clay-outline" style="background:var(--coral-soft);color:#BE123C;display:none;" onclick="logoutUser()">Keluar</button>
     </div>
     <label class="lbl-sm">URL Google Apps Script Web App</label>
     <input type="url" id="apiUrlInput" class="inp" placeholder="https://script.google.com/macros/s/.../exec" />
-    <p style="font-size:11.5px;color:var(--muted);margin:-4px 0 12px;line-height:1.45;">
-      Tempel URL Web App dari Google Apps Script agar data Bapak & Bunda tersinkron otomatis ke Google Sheets & Google Drive.
-    </p>
-    <button class="btn-primary" onclick="saveApiSettings()">Simpan & Sinkronkan</button>
+    <button class="btn-clay-primary tactile" onclick="saveApiSettings()">Simpan & Sinkronkan</button>
   </div>
 </div>
 
-<!-- LOGIN GATE OVERLAY (USERNAME & PASSWORD) -->
-<div id="loginOverlay" class="overlay" style="align-items:center;padding:16px;background:rgba(21,37,54,0.68);backdrop-filter:blur(6px);">
-  <div class="card" style="width:100%;max-width:390px;padding:24px 20px;margin:0;">
-    <div style="text-align:center;">
-      <div style="font-size:44px;margin-bottom:4px;">👧🏻</div>
-      <div style="font-size:20px;font-weight:800;color:var(--primary);">Nayu Tracker</div>
-      <div style="font-size:12.5px;color:var(--muted);margin:4px 0 18px;">
-        Masuk dengan akun <b>Bapak</b> atau <b>Bunda</b>
-      </div>
+<!-- LOGIN GATE OVERLAY -->
+<div id="loginOverlay" class="overlay" style="align-items:center;padding:18px;background:rgba(26,22,66,0.72);">
+  <div class="clay-card" style="width:100%;max-width:390px;padding:26px 22px;margin:0;">
+    <div style="text-align:center;margin-bottom:18px;">
+      <div style="width:58px;height:58px;border-radius:20px;margin:0 auto 10px;background:linear-gradient(145deg,#5846F6,#4332DC);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;box-shadow:var(--clay-indigo-shadow);">N</div>
+      <div style="font-size:21px;font-weight:800;color:var(--text);">Nayu Tracker</div>
+      <div style="font-size:12.5px;color:var(--muted);margin-top:4px;">Masuk dengan akun <b>Bapak</b> atau <b>Bunda</b></div>
     </div>
     <form onsubmit="handleLoginSubmit(event)">
       <label class="lbl-sm">Username</label>
       <input type="text" id="loginUsername" class="inp" placeholder="bundaais / hasbih" autocomplete="username" required />
       <label class="lbl-sm">Password</label>
       <input type="password" id="loginPassword" class="inp" placeholder="Masukkan password" autocomplete="current-password" required />
-      <div id="loginErrorMsg" style="display:none;background:var(--red-soft);color:var(--red);font-size:12px;font-weight:700;padding:9px 11px;border-radius:10px;margin-bottom:10px;"></div>
-      <button type="submit" id="loginSubmitBtn" class="btn-primary">Masuk</button>
+      <div id="loginErrorMsg" style="display:none;background:var(--coral-soft);color:#BE123C;font-size:12px;font-weight:700;padding:10px 12px;border-radius:12px;margin-bottom:10px;"></div>
+      <button type="submit" id="loginSubmitBtn" class="btn-clay-primary tactile">Masuk</button>
     </form>
     <div style="text-align:center;margin-top:12px;">
-      <button type="button" class="btn-outline" style="font-size:11.5px;padding:6px 12px;border-color:#CBD5E1;color:var(--muted);" onclick="openSettingsModal()">⚙️ Atur URL Google Sheets</button>
+      <button type="button" class="btn-clay-outline" style="font-size:11.5px;" onclick="openSettingsModal()">Atur URL Google Sheets</button>
     </div>
   </div>
 </div>
@@ -775,9 +948,8 @@
 <script>
 // ==================== 1. CONSTANTS & WHO REFERENCE ====================
 const DOB = new Date('2025-11-04T12:05:00');
-const DAYS_PER_MONTH = 30.4375; // Standar resmi WHO
+const DAYS_PER_MONTH = 30.4375;
 
-// WHO Girls 0-24m (Month: [wfa_neg2, wfa_0, wfa_pos2, lhfa_neg2, lhfa_0, lhfa_pos2, hc_neg1, hc_pos1])
 const WHO_GIRLS = {
   0:  [2.4, 3.2, 4.2, 45.4, 49.1, 52.9, 32.7, 35.1],
   1:  [3.2, 4.2, 5.5, 49.8, 53.7, 57.6, 35.4, 37.7],
@@ -792,11 +964,11 @@ const WHO_GIRLS = {
 };
 
 const TIPS_BY_PHASE = [
-  "Bapak & Bunda, di usia ini aku belajar keseimbangan saat berjalan. Yuk ajak aku memungut mainan di lantai lalu berdiri lagi!",
-  "Saat bicara denganku, gunakan kata utuh yang jelas (misal 'makan', bukan 'maaa-kan') agar kosakataku cepat bertambah.",
-  "Jangan lupa pisahkan jam makan daging/hati ayam dengan minum susu sekitar 1-2 jam supaya zat besiku terserap sempurna ya!",
-  "Kalau aku mulai lelah atau rewel, tidak usah dipaksa belajar dulu. Peluk aku sambil putarkan murottal atau lagu tenang ya.",
-  "Yuk bacakan aku buku bergambar 5-10 menit hari ini sambil menunjuk nama benda atau binatang."
+  "Bapak & Bunda, di usia ini aku melatih keseimbangan tubuh saat berjalan. Beri aku ruang aman untuk membungkuk memungut mainan tanpa terlalu sering digendong.",
+  "Saat bicara denganku, gunakan kata utuh yang jelas (misal 'makan', bukan 'maaa-kan') sambil menatap mataku agar saraf bahasaku berkembang pesat.",
+  "Jangan lupa beri jeda 1-2 jam antara makan daging/hati ayam dengan minum susu agar zat besiku terserap maksimal untuk otak.",
+  "Bapak & Bunda tidak harus sempurna. Jika hari ini sempat lelah, pelukan hangat dan senyuman perbaikan sudah membuatku merasa sangat aman.",
+  "Yuk bacakan aku buku bergambar 10 menit hari ini sambil menunjuk dan menamai benda yang menarik perhatianku."
 ];
 
 const STIM_SDIDTK = {
@@ -819,7 +991,302 @@ const STIM_SDIDTK = {
   ]
 };
 
-// ==================== 2. STATE & DEFAULT DATA ====================
+// ==================== 2. KOMPAS PARENTING ENGINE ====================
+const KOMPAS_THEMES = [
+  {
+    name: "Kekompakan Bapak & Bunda",
+    psych: "Menurut Family Systems Theory, anak merasa aman ketika melihat Bapak dan Bunda kompak, saling mendukung di depan anak, dan menjaga batas hangat keluarga.",
+    sayNo: "Jangan tanya Bapak/Bunda yang satunya kalau sudah dilarang.",
+    sayYes: "Aturan Bapak dan Bunda sama ya Nak, yuk kita simpan dulu mainannya.",
+    bapakTask: "Ambil alih 15 menit waktu main fisik aman bersama Nayu agar Bunda punya waktu istirahat sejenak.",
+    bundaTask: "Beri ruang dan apresiasi cara Bapak bermain dengan Nayu (Facilitative Gatekeeping) meski gayanya berbeda."
+  },
+  {
+    name: "Speaking Life & Afirmasi",
+    psych: "Di fase sensorimotor (12-18 bln), konsep diri anak terbentuk dari nada suara dan kalimat yang diulang orang tuanya setiap hari.",
+    sayNo: "Kok kamu tidak bisa menyusun balok seperti anak lain?",
+    sayYes: "Nayu sudah berusaha menyusun baloknya dengan tekun, Bapak/Bunda bangga!",
+    bapakTask: "Berikan 3 kalimat pujian spesifik atas usaha Nayu mencoba sesuatu hari ini (makan sendiri / berjalan).",
+    bundaTask: "Saat Nayu gagal menyusun mainan, ucapkan afirmasi tenang tanpa langsung mengambil alih pekerjaannya."
+  },
+  {
+    name: "Maturasi & Readiness (Gesell)",
+    psych: "Motorik kasar matang lebih dulu sebelum motorik halus. Anak tidak bisa dipaksa menguasai keterampilan baru jika sarafnya belum siap (readiness).",
+    sayNo: "Ayo cepat pegang pensilnya yang benar!",
+    sayYes: "Yuk kita remas-remas adonan atau pindahkan balok dulu biar jari Nayu makin kuat.",
+    bapakTask: "Ajak Nayu bermain bola menggelinding atau berjalan mengejar bola untuk mematangkan keseimbangan.",
+    bundaTask: "Latih motorik halus lewat aktivitas harian: memegang sendok atau membuka tutup wadah ringan."
+  },
+  {
+    name: "Batasan Lembut & Redirection",
+    psych: "Menumpahkan air atau melempar sendok pada batita adalah eksplorasi sebab-akibat (childish behavior), bukan pembangkangan (defiance).",
+    sayNo: "Jangan coret-coret dinding! Nakal banget sih!",
+    sayYes: "Dindingnya untuk dilihat ya Nak; kalau mau menggambar, yuk coret di kertas ini.",
+    bapakTask: "Terapkan 1 aturan konsisten hari ini dengan nada tenang dan tunjukkan perilaku penggantinya.",
+    bundaTask: "Hindari luluh hanya karena tangisan meninggi agar tidak terbentuk siklus paksaan (coercive cycle)."
+  },
+  {
+    name: "Regulasi Emosi (Emotion Coaching)",
+    psych: "Pusat regulasi emosi di otak batita belum matang. Validasi emosi dan pelukan menenangkan sistem saraf Nayu jauh lebih cepat daripada nasihat panjang.",
+    sayNo: "Sudah, jangan nangis begitu saja cengeng!",
+    sayYes: "Bapak/Bunda tahu Nayu kesal karena mainannya jatuh. Sini peluk dulu sampai tenang.",
+    bapakTask: "Saat Nayu mulai rewel, sejajarkan posisi mata, peluk, dan bantu beri nama perasaannya.",
+    bundaTask: "Ingat prinsip Good-Enough Parenting: jika sempat terpancing lelah, lakukan repair dengan pelukan & maaf."
+  },
+  {
+    name: "Spiritual & Keteladanan (SQ)",
+    psych: "Anak meniru apa yang dilihat setiap hari (what you model matters). Pembiasaan doa pendek saat makan dan tidur menanamkan ketenangan batin.",
+    sayNo: "Ayo baca doa dulu baru boleh makan!",
+    sayYes: "Yuk kita baca Bismillah bareng-bareng sebelum menyuap nasi ya Nak.",
+    bapakTask: "Pimpin doa pendek sebelum tidur atau ajak Nayu melihat Bapak beribadah dengan suasana hangat.",
+    bundaTask: "Putarkan lantunan murottal lembut menjelang tidur sambil mengusap punggung Nayu."
+  },
+  {
+    name: "Literasi Keluarga & Bebas Layar",
+    psych: "Dialogic Book-Sharing (menunjuk, menamai, dan memperluas kata di buku) memicu saraf bahasa jauh lebih kuat daripada tontonan layar pasif.",
+    sayNo: "(Menatap HP dengan wajah datar saat Nayu mengajak interaksi / Still Face)",
+    sayYes: "Letakkan HP, ikuti tunjukan jari Nayu di buku: 'Oh itu kucing! Kucingnya warna putih.'",
+    bapakTask: "Bacakan 1 buku bergambar selama 10 menit sambil sering mengajukan pertanyaan 'Apa ini?' dan 'Di mana?'.",
+    bundaTask: "Terapkan aturan Screens Down, Eyes Up saat sesi makan dan 30 menit sebelum tidur."
+  }
+];
+
+let parentingMode = 'normal';
+
+function setParentingMode(mode) {
+  parentingMode = mode;
+  ['Normal','Tantrum','Tired'].forEach(m => {
+    document.getElementById('kpMode'+m).classList.toggle('active', m.toLowerCase() === mode);
+  });
+  renderKompasParenting();
+}
+
+function renderKompasParenting() {
+  const age = getAgeObj(selectedDate);
+  const dow = selectedDate.getDay();
+  const theme = KOMPAS_THEMES[dow];
+  const isBapak = AUTH_USER === 'hasbih';
+  const roleLabel = isBapak ? 'Misi 10 Menit Bapak Hasbih' : 'Misi 10 Menit Bunda Aisyah';
+  const roleMission = isBapak ? theme.bapakTask : theme.bundaTask;
+  const toiletNote = age.exactMonths >= 15
+    ? `<div class="kp-block" style="background:var(--emerald-soft);"><div class="kp-tag" style="color:#065F46;">Transisi Usia 15+ Bulan</div><div style="font-size:12px;color:#064E3B;line-height:1.5;">Nayu sudah memasuki rentang persiapan pengenalan sinyal pipis/BAB siang hari secara bertahap tanpa paksaan.</div></div>`
+    : '';
+
+  const area = document.getElementById('kpContentArea');
+  const badge = document.getElementById('kpThemeBadge');
+
+  if (parentingMode === 'tantrum') {
+    badge.textContent = 'Mode Emotion Coaching';
+    area.innerHTML = `
+      <div class="kp-block">
+        <div class="kp-tag">5 Langkah Gottman + Pemutus Siklus Tangis</div>
+        <ol style="margin:4px 0 0;padding-left:18px;font-size:12.5px;line-height:1.6;color:var(--text);">
+          <li><b>Tunda Target Belajar:</b> Otak emosi Nayu sedang penuh; hentikan dulu instruksi kognitif.</li>
+          <li><b>Peluk & Kontak Mata (Safe Haven):</b> Turunkan tubuh sejajar Nayu untuk menenangkan sistem sarafnya.</li>
+          <li><b>Beri Label Emosi:</b> Ucapkan <i>"Bapak/Bunda tahu Nayu kesal/marah ya"</i>.</li>
+          <li><b>Jaga Konsistensi Batas:</b> Validasi perasaannya, tetapi jangan membatalkan aturan hanya karena tangisan meninggi.</li>
+          <li><b>Anti-GTM Saat Menolak Makan:</b> Terapkan 6 tahap (Lihat-Bau-Sentuh-Kunyah-Rasa-Terima), duduk di kursi makan tanpa HP, dan izinkan Nayu menyentuh makanannya.</li>
+        </ol>
+      </div>
+    `;
+    return;
+  }
+
+  if (parentingMode === 'tired') {
+    badge.textContent = 'Mode Keep Your Cool';
+    area.innerHTML = `
+      <div class="kp-block">
+        <div class="kp-tag">Protokol Pemulihan Energi Bapak & Bunda</div>
+        <ul style="margin:4px 0 0;padding-left:18px;font-size:12.5px;line-height:1.6;color:var(--text);">
+          <li><b>Good-Enough Parenting:</b> Bapak & Bunda tidak harus sempurna 100%. Kelelahan adalah manusiawi.</li>
+          <li><b>Parent Time-Out 10 Menit:</b> Pastikan Nayu di area aman, lalu bergantian jaga 10–15 menit dengan pasangan untuk tarik napas dan minum air.</li>
+          <li><b>Kekuatan Minta Maaf (Repair):</b> Jika sempat terpancing nada tinggi, peluk Nayu dan ucapkan <i>"Maaf ya Nak, tadi Bapak/Bunda lelah"</i>. Ini membangun kepercayaan mendalam.</li>
+        </ul>
+      </div>
+    `;
+    return;
+  }
+
+  badge.textContent = theme.name;
+  area.innerHTML = `
+    <div class="kp-block">
+      <div class="kp-tag">Kacamata Psikologi Hari Ini</div>
+      <div style="font-size:12.5px;line-height:1.55;color:var(--text);">${theme.psych}</div>
+    </div>
+    <div class="kp-block">
+      <div class="kp-tag">Disiplin Positif: Say This, Not That</div>
+      <div class="say-grid">
+        <div class="say-no">Hindari: "${theme.sayNo}"</div>
+        <div class="say-yes">Ganti dengan: "${theme.sayYes}"</div>
+      </div>
+    </div>
+    <div class="kp-block">
+      <div class="kp-tag">${roleLabel}</div>
+      <div style="font-size:12.5px;line-height:1.55;color:var(--text);">${roleMission}</div>
+    </div>
+    ${toiletNote}
+  `;
+}
+
+// ==================== 3. 7-DAY MEAL ENGINE (12-23 BLN & AUTO-UPGRADE 24+ BLN) ====================
+const MENU_7_DAYS_TODDLER = [
+  {
+    dayName: "Senin — Paket Tinggi Zat Besi & DHA",
+    total: "640 kkal MPASI • Protein 25,5g • Lemak 22g (Di luar ASI/Susu)",
+    meals: [
+      { time: "07:30 • Sarapan", name: "Nasi Tim Daging Beras Merah Santan", info: "245 kkal • Prot 10,2g • Lemak 8,5g", tag: "Jeda Susu 1-2 Jam", ingredients: "Beras merah 30g, daging sapi cincang 35g, 1 kuning telur, brokoli, tomat, mentega 1 sdt, santan.", steps: "Rebus beras merah dan daging cincang hingga lunak, masukkan brokoli, tomat, santan, dan kuning telur. Kukus hingga matang hangat." },
+      { time: "10:00 • Selingan", name: "Cookies Keju Tanpa Gula + Potongan Jeruk", info: "145 kkal • Prot 4,5g • Lemak 7,0g", tag: "Vit C Bantu Zat Besi", ingredients: "Tepung terigu 120g, mentega tawar 100g, keju cheddar parut 100g, 2 kuning telur (untuk 1 toples kecil).", steps: "Campur semua bahan hingga kalis, cetak pipih, oles kuning telur, panggang hingga kuning keemasan." },
+      { time: "12:30 • Makan Siang", name: "Tim Ikan Menado (Kemenkes)", info: "234 kkal • Prot 10,7g • Lemak 8,5g", tag: "Brain Food Omega-3", ingredients: "Jagung muda pipil 60g, labu kuning 60g, ikan segar cincang 30g, telur ayam 1 sdm, kangkung 15g, tomat, pisang ambon, minyak kelapa 1 sdt, kaldu 100cc.", steps: "Tim jagung, labu, ikan, dan telur dengan kaldu hingga matang, masukkan kangkung, tomat, irisan pisang, dan minyak kelapa." },
+      { time: "18:00 • Makan Malam", name: "Nasi Sup Ikan Kakap Kuah Kuning", info: "230 kkal • Prot 10,8g • Lemak 8,0g", tag: "Tanpa Cabai • Hangat", ingredients: "Nasi 80g, fillet ikan kakap 40g, tomat, kemangi, bawang putih, jahe, kunyit, serai, daun jeruk.", steps: "Didihkan air dan bumbu halus kuning tanpa cabai, masukkan ikan kakap hingga matang, tambahkan tomat dan kemangi." }
+    ]
+  },
+  {
+    dayName: "Selasa — Paket Variasi Unggas & Ubi",
+    total: "685 kkal MPASI • Protein 27,0g • Lemak 26g",
+    meals: [
+      { time: "07:30 • Sarapan", name: "Nasi Bayam Ayam Jamur", info: "240 kkal • Prot 10,5g • Lemak 7,5g", tag: "Zat Besi + Folat", ingredients: "Beras 40g, paha ayam fillet 40g, jamur kancing, sari air bayam, kaldu ayam, bawang putih, jahe.", steps: "Tumis bawang putih, jahe, ayam, dan jamur. Masukkan beras, air bayam, dan kaldu, lalu kukus 40 menit." },
+      { time: "10:30 • Selingan", name: "Nugget Sayuran Ubi Merah (Kemenkes)", info: "270 kkal • Prot 10,6g • Lemak 15,7g", tag: "Finger Food Padat Kalori", ingredients: "Ubi jalar merah kukus 150g, 1 butir telur, daging ayam 30g, wortel parut 20g, bayam cincang, bawang putih.", steps: "Campur semua bahan, bentuk pipih, celup kocokan telur, goreng dengan minyak baru api kecil hingga matang." },
+      { time: "13:00 • Makan Siang", name: "Soto Lamongan + Buah Jeruk (Kemenkes)", info: "268 kkal • Prot 10,5g • Lemak 8,9g", tag: "Vit C Optimal", ingredients: "Nasi 50g, ayam suwir 25g, soun 10g, 1 telur puyuh, wortel, bumbu kuning rempah, 1 buah jeruk manis.", steps: "Rebus ayam dengan bumbu soto kuning, sajikan dengan nasi hangat, soun, telur puyuh, dan jeruk manis." },
+      { time: "18:00 • Makan Malam", name: "Tim Kentang Keju Daging Tahu", info: "255 kkal • Prot 11,5g • Lemak 9,5g", tag: "Jeda Susu 1-2 Jam", ingredients: "Kentang kukus 80g, daging sapi giling 35g, tahu putih 25g, brokoli cincang, 1 telur, keju parut, kaldu.", steps: "Aduk rata semua bahan dengan kaldu sapi, tuang ke wadah tahan panas, kukus 25 menit hingga lembut." }
+    ]
+  },
+  {
+    dayName: "Rabu — Paket Ikan Air Tawar & Kacang Merah",
+    total: "650 kkal MPASI • Protein 26,2g • Lemak 23g",
+    meals: [
+      { time: "07:30 • Sarapan", name: "Tim Makaroni Kuning Telur & Tempe", info: "235 kkal • Prot 9,8g • Lemak 8,5g", tag: "Kolin + Protein", ingredients: "Makaroni rebus 30g, 1 kuning telur, tempe 25g, buncis, wortel parut, minyak 1 sdt.", steps: "Tim makaroni, tempe, wortel, dan buncis hingga empuk, angkat dan taburi kuning telur halus." },
+      { time: "10:00 • Selingan", name: "Puding Mangga Santan Tanpa Gula", info: "135 kkal • Prot 2,5g • Lemak 5,5g", tag: "Manis Alami Buah", ingredients: "Mangga harum manis matang 150g, agar-agar plain, santan encer 100ml, air matang.", steps: "Blender mangga hingga halus, masak bersama agar-agar dan santan tanpa gula pasir maupun SKM, dinginkan." },
+      { time: "12:30 • Makan Siang", name: "Sup Ikan Air Tawar Labu Kuning (Kemenkes)", info: "230 kkal • Prot 10,8g • Lemak 9,0g", tag: "Omega-3 + Beta Karoten", ingredients: "Kentang 70g, labu kuning 50g, ikan mujair suwir 25g, 1 telur puyuh, kacang merah 1 sdt, tomat, kaldu.", steps: "Rebus kaldu dengan kentang, labu, kacang merah, dan suwiran ikan hingga matang, masukkan kocokan telur puyuh." },
+      { time: "18:00 • Makan Malam", name: "Nasi Hati Ayam Tumis Mentega & Bayam", info: "250 kkal • Prot 11,2g • Lemak 9,0g", tag: "Jeda Susu 1-2 Jam", ingredients: "Nasi 80g, hati ayam 1 buah, mentega tawar 1 sdt, bawang putih, sayur bayam bening.", steps: "Tumis bawang putih dan hati ayam dengan mentega hingga matang sempurna, sajikan dengan nasi dan bayam." }
+    ]
+  },
+  {
+    dayName: "Kamis — Paket Ikan Kembung & Telur Puyuh",
+    total: "665 kkal MPASI • Protein 27,8g • Lemak 24g",
+    meals: [
+      { time: "07:30 • Sarapan", name: "Nasi Tim Ikan Kembung Telur Puyuh Sayuran", info: "215 kkal • Prot 9,5g • Lemak 7,8g", tag: "Omega-3 Tinggi", ingredients: "Nasi 65g, ikan kembung fillet 30g, 2 butir telur puyuh kocok, sawi hijau iris, tomat cincang, kaldu ayam, minyak kelapa 1 sdt.", steps: "Masak kaldu, nasi, minyak kelapa, dan ikan kembung hingga lunak, masukkan sawi, tomat, dan kocokan telur puyuh hingga matang." },
+      { time: "10:00 • Selingan", name: "Nugget Tahu Wortel Homemade", info: "155 kkal • Prot 7,2g • Lemak 8,0g", tag: "Finger Food Lembut", ingredients: "Tahu putih 100g, 1 butir telur, wortel parut halus, daun bawang, bawang putih, mentega 1 sdt, tepung terigu 2 sdm.", steps: "Tumis bawang dengan mentega, campur dengan tahu halus, wortel, telur, dan terigu. Kukus 20 menit, potong stik, panggang/goreng sebentar." },
+      { time: "12:30 • Makan Siang", name: "Nasi Tim Ayam Lele Cincang + Buah Jeruk", info: "225 kkal • Prot 9,8g • Lemak 8,5g", tag: "Vit C Bantu Zat Besi", ingredients: "Nasi 65g, daging ayam cincang 20g, fillet ikan lele 20g, wortel, bawang bombay, minyak 1 sdt, 1 buah jeruk manis.", steps: "Tumis bawang hingga harum, masukkan ayam cincang, lele, dan wortel hingga matang berkuah kental. Sajikan dengan nasi dan jeruk." },
+      { time: "18:00 • Makan Malam", name: "Tim Roti Gandum Daging Sapi", info: "235 kkal • Prot 10,4g • Lemak 8,2g", tag: "Jeda Susu 1-2 Jam", ingredients: "1 lembar roti gandum potong kotak, daging sapi giling 35g, wortel parut, jagung manis pipil, kaldu sapi 200ml.", steps: "Rebus kaldu dan daging giling, masukkan wortel, jagung, dan roti hingga meresap, lalu kukus 20 menit." }
+    ]
+  },
+  {
+    dayName: "Jumat — Paket Salmon & Alpukat Brain Food",
+    total: "675 kkal MPASI • Protein 26,5g • Lemak 27g",
+    meals: [
+      { time: "07:30 • Sarapan", name: "Nasi Tim Salmon Tomat Mentega", info: "240 kkal • Prot 10,6g • Lemak 9,5g", tag: "DHA & EPA Otak", ingredients: "Beras putih 35g, daging ikan salmon fillet 35g, tomat merah 50g potong kecil, mentega tawar 1 sdt, kaldu ikan/air.", steps: "Masak beras bersama salmon dan kaldu hingga menjadi nasi lembek, masukkan tomat dan mentega tawar hingga tanak." },
+      { time: "10:00 • Selingan", name: "Alpukat Potong Tabur Keju Cheddar", info: "160 kkal • Prot 3,8g • Lemak 11,5g", tag: "Lemak Sehat Otak", ingredients: "Alpukat mentega matang 60g potong dadu kecil, keju cheddar parut 15g.", steps: "Sajikan potongan alpukat segar dengan taburan keju parut untuk dilatih pegang sendiri oleh Nayu." },
+      { time: "12:30 • Makan Siang", name: "Nasi Sup Ayam Oyong Telur Puyuh", info: "220 kkal • Prot 10,9g • Lemak 7,6g", tag: "Tekstur Lembut Segar", ingredients: "Nasi 70g, dada ayam fillet 30g, 2 butir telur puyuh rebus, oyong iris, wortel, bawang putih, jahe.", steps: "Didihkan air dengan bawang putih dan jahe, masukkan ayam dan wortel hingga empuk, tambahkan oyong dan telur puyuh." },
+      { time: "18:00 • Makan Malam", name: "Perkedel Tempe Keju Pipih + Sayur Bening", info: "215 kkal • Prot 9,8g • Lemak 8,0g", tag: "Bentuk Pipih Aman", ingredients: "Tempe kukus 50g, 1 butir telur, bawang putih, keju mozzarella/cheddar di tengah, nasi hangat & bayam.", steps: "Haluskan tempe kukus dengan bumbu, bentuk pipih isi keju, celup kocokan telur dan panggang/goreng dengan minyak baru." }
+    ]
+  },
+  {
+    dayName: "Sabtu — Paket Ikan Nila Crispy & Kaldu Ceker",
+    total: "660 kkal MPASI • Protein 27,2g • Lemak 23g",
+    meals: [
+      { time: "07:30 • Sarapan", name: "Bubur Nasi Kaldu Ceker Hati Ayam", info: "235 kkal • Prot 11,0g • Lemak 8,2g", tag: "Jeda Susu 1-2 Jam", ingredients: "Nasi 70g, 1 buah hati ayam cincang, tahu putih 25g, bayam merah iris, kaldu ceker ayam homemade 250ml.", steps: "Masak nasi dan kaldu ceker bersama hati ayam dan tahu hingga lembut, masukkan bayam merah sesaat sebelum diangkat." },
+      { time: "10:00 • Selingan", name: "Pisang Ambon Potong + Biskuit Bayi", info: "130 kkal • Prot 2,2g • Lemak 3,5g", tag: "Energi Cepat", ingredients: "Pisang ambon matang 50g potong memanjang, 2 keping biskuit bayi tanpa gula berlebih.", steps: "Sajikan sebagai selingan pagi di meja makan bersama air putih." },
+      { time: "12:30 • Makan Siang", name: "Nasi Fillet Ikan Nila Goreng Tepung + Tomat", info: "245 kkal • Prot 11,5g • Lemak 9,2g", tag: "Bebas Duri • Renyah", ingredients: "Nasi 75g, fillet ikan nila tanpa duri 40g, jeruk nipis, bawang putih, ketumbar, tepung beras & terigu.", steps: "Lumuri fillet nila dengan jeruk nipis dan bumbu halus, balur tipis tepung, goreng hingga matang keemasan. Sajikan dengan irisan tomat." },
+      { time: "18:00 • Makan Malam", name: "Tim Kentang Telur Puyuh & Wortel", info: "215 kkal • Prot 9,0g • Lemak 7,8g", tag: "Mudah Dicerna Malam", ingredients: "Kentang kukus 85g, 2 butir telur puyuh, wortel parut, daun bawang, mentega 1 sdt, kaldu ayam.", steps: "Kukus kentang, wortel, dan kocokan telur puyuh dengan kaldu dan mentega hingga matang lembut." }
+    ]
+  },
+  {
+    dayName: "Minggu — Paket Keluarga Spesial (Pepes & Soto)",
+    total: "680 kkal MPASI • Protein 28,0g • Lemak 24g",
+    meals: [
+      { time: "07:30 • Sarapan", name: "Omelet Ayam Sayur Ceria", info: "230 kkal • Prot 11,4g • Lemak 10,2g", tag: "Finger Food Sarapan", ingredients: "1 butir telur ayam, daging ayam giling 25g, sawi hijau & wortel cincang halus, daun bawang, 1 sdt minyak/mentega.", steps: "Tumis ayam giling hingga matang, kocok bersama telur dan sayuran cincang, dadar tipis di wajan antilengket lalu potong kotak." },
+      { time: "10:00 • Selingan", name: "Potongan Pepaya Matang + Alpukat", info: "125 kkal • Prot 1,8g • Lemak 5,5g", tag: "Serat & Vitamin A", ingredients: "Pepaya matang 50g dan alpukat 40g dipotong memanjang mudah digenggam.", steps: "Sajikan dingin suhu ruang sebagai selingan buah segar." },
+      { time: "12:30 • Makan Siang", name: "Nasi Pepes Tahu Ayam Telur (Kemenkes)", info: "255 kkal • Prot 12,2g • Lemak 9,0g", tag: "Kukus Lembut Gurih", ingredients: "Nasi 75g, tahu putih halus 60g, daging ayam cincang 20g, wortel parut, 1 kuning telur, bawang merah/putih, daun pisang.", steps: "Campur tahu, ayam, wortel, telur, dan bumbu halus. Bungkus daun pisang dan kukus 25 menit hingga matang." },
+      { time: "18:00 • Makan Malam", name: "Sup Daging Sapi Kentang & Buncis", info: "235 kkal • Prot 11,2g • Lemak 8,0g", tag: "Jeda Susu 1-2 Jam", ingredients: "Nasi 70g, daging sapi cincang empuk 35g, kentang dadu kecil, buncis iris tipis, bawang putih, kaldu sapi.", steps: "Rebus daging cincang dan kentang dalam kaldu hingga empuk, masukkan irisan buncis hingga matang." }
+    ]
+  }
+];
+
+const MENU_24_PLUS = [
+  {
+    dayName: "Fase 24+ Bulan — Paket Nusantara Kemenkes A",
+    total: "850 kkal Makanan Utama • Protein 32g • Lemak 30g",
+    meals: [
+      { time: "07:30 • Sarapan", name: "Nasi Bakar Ikan Tongkol + Pepaya (Kemenkes)", info: "270 kkal • Prot 10,6g • Lemak 15,7g", tag: "Menu 24-59 Bln", ingredients: "Nasi 100g, ikan tongkol kukus suwir 45g, tahu hancur 20g, bayam, santan 35ml, kemangi, serai, daun salam, pepaya.", steps: "Tumis bumbu dan ikan tongkol dengan santan serta bayam, isikan ke tengah nasi, bungkus daun pisang lalu kukus/bakar." },
+      { time: "10:00 • Selingan", name: "Stick Ikan Tenggiri & Sayur Renyah (Kemenkes)", info: "315 kkal • Prot 15,3g • Lemak 19,2g", tag: "Finger Food 24+ Bln", ingredients: "Fillet ikan tenggiri 50g, wortel 20g, kangkung 15g, 1 butir telur, tepung bumbu 25g.", steps: "Campur sayuran cincang dengan adonan tepung dan telur, celupkan potongan stik ikan, goreng hingga kuning keemasan." },
+      { time: "12:30 • Makan Siang", name: "Nasi Ayam Katsu & Tumis Sayur Nano-nano + Melon", info: "403 kkal • Prot 12,0g • Lemak 17,7g", tag: "Menu Lengkap 24+ Bln", ingredients: "Nasi 75g, fillet ayam pipih 35g, tepung roti, wortel, buncis, jagung pipil, bawang bombay, melon.", steps: "Balur ayam dengan tepung dan telur lalu goreng keemasan; sajikan dengan tumis sayuran warna-warni dan potongan melon." },
+      { time: "18:00 • Makan Malam", name: "Ikan Bakar Balita + Tumis Tauge Tahu (Kemenkes)", info: "260 kkal • Prot 19,7g • Lemak 8,5g", tag: "Tinggi Protein", ingredients: "Nasi 80g, fillet ikan air tawar 50g, bumbu kuning kunyit ketumbar jahe, jeruk nipis, tahu & tauge.", steps: "Lumuri ikan dengan jeruk nipis dan bumbu kuning, panggang di wajan datar hingga matang, sajikan dengan tumis tahu tauge." }
+    ]
+  },
+  {
+    dayName: "Fase 24+ Bulan — Paket Nusantara Kemenkes B",
+    total: "860 kkal Makanan Utama • Protein 33g • Lemak 29g",
+    meals: [
+      { time: "07:30 • Sarapan", name: "Roti Goreng Isi Ragout Ayam Sayuran (Kemenkes)", info: "319 kkal • Prot 16,8g • Lemak 12,0g", tag: "Menu 24-59 Bln", ingredients: "2 lembar roti tawar potong segitiga, ayam rebus suwir 35g, wortel & buncis cincang, susu cair, terigu, telur, tepung panir.", steps: "Buat ragout ayam sayur kental, isikan ke roti tawar, celup telur dan tepung panir, goreng keemasan." },
+      { time: "10:00 • Selingan", name: "Pepes Tahu Ayam Telur (Kemenkes)", info: "304 kkal • Prot 17,9g • Lemak 17,0g", tag: "Kukus Padat Gizi", ingredients: "Tahu putih halus 150g, wortel parut 50g, daging ayam cincang 15g, 1 butir telur, daun bawang, daun pisang.", steps: "Tumis bumbu dan ayam, campur dengan tahu, wortel, dan telur, bungkus daun pisang lalu kukus hingga matang." },
+      { time: "12:30 • Makan Siang", name: "Nasi Ayam Masak Kecap Pakcoy (Kemenkes)", info: "285 kkal • Prot 14,5g • Lemak 12,8g", tag: "Menu 24-59 Bln", ingredients: "Nasi 85g, dada ayam fillet iris 50g, pakcoy potong, bawang putih, bombay, sedikit kecap manis.", steps: "Tumis bawang hingga harum, masukkan ayam hingga berubah warna, tambahkan pakcoy, sedikit kecap manis dan air hingga matang." },
+      { time: "18:00 • Makan Malam", name: "Omelet Mie Ayam Ceria (Kemenkes)", info: "335 kkal • Prot 15,9g • Lemak 21,7g", tag: "Variasi Karbohidrat", ingredients: "Daging ayam giling 25g, 1 butir telur, mie kering rebus 20g, sawi hijau, wortel parut, daun bawang.", steps: "Aduk rata seluruh bahan, dadar di wajan antilengket dengan api sedang hingga matang kedua sisi." }
+    ]
+  }
+];
+
+let mealOffset = 0;
+function cycleMealDay() {
+  const age = getAgeObj(new Date());
+  const catalog = age.exactMonths >= 24 ? MENU_24_PLUS : MENU_7_DAYS_TODDLER;
+  mealOffset = (mealOffset + 1) % catalog.length;
+  renderMealSchedule();
+}
+
+function renderMealSchedule() {
+  const age = getAgeObj(new Date());
+  const catalog = age.exactMonths >= 24 ? MENU_24_PLUS : MENU_7_DAYS_TODDLER;
+  const idx = (age.diffDays + mealOffset) % catalog.length;
+  const plan = catalog[idx];
+  document.getElementById('mealDayTitle').textContent = plan.dayName;
+  document.getElementById('mealTotalsBanner').innerHTML = `
+    <div>
+      <div style="font-size:11px;color:#C4BEFF;font-weight:700;">Ringkasan Gizi Paket Harian</div>
+      <div style="font-size:12.5px;font-weight:800;margin-top:2px;">${plan.total}</div>
+    </div>
+    <span class="badge" style="background:rgba(255,255,255,0.2);color:#fff;">Kemenkes</span>
+  `;
+
+  const gtmBanner = document.getElementById('antiGtmBanner');
+  if (dailyDraft.eat_status === 'GTM') {
+    gtmBanner.style.display = 'block';
+    gtmBanner.innerHTML = `<b>Mode Anti-GTM Aktif:</b> Dudukkan Nayu di kursi makan tanpa HP/TV, hentikan camilan 2 jam sebelum makan, dan biarkan Nayu menyentuh/memegang makanannya sendiri (Hierarki 6 Tahap).`;
+  } else {
+    gtmBanner.style.display = 'none';
+  }
+
+  document.getElementById('mealScheduleList').innerHTML = plan.meals.map((m, i) => `
+    <div class="clay-row-item tactile" onclick="openRecipeDetail(${idx}, ${i})">
+      <div class="row-sq ${i%2===0?'sq-indigo':'sq-emerald'}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+      </div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:11px;font-weight:800;color:var(--indigo);">${m.time} • ${m.tag}</div>
+        <div style="font-size:13.5px;font-weight:800;margin:2px 0;">${m.name}</div>
+        <div style="font-size:11.5px;color:var(--muted);">${m.info}</div>
+      </div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#68648A" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+    </div>
+  `).join('');
+}
+
+function openRecipeDetail(planIdx, mealIdx) {
+  const age = getAgeObj(new Date());
+  const catalog = age.exactMonths >= 24 ? MENU_24_PLUS : MENU_7_DAYS_TODDLER;
+  const m = catalog[planIdx].meals[mealIdx];
+  document.getElementById('mdTitle').textContent = m.name;
+  document.getElementById('mdMeta').textContent = `${m.time} • ${m.info}`;
+  document.getElementById('mdBody').innerHTML = `
+    <div style="margin-bottom:10px;"><span class="badge badge-indigo">${m.tag}</span></div>
+    <div style="font-weight:800;margin-bottom:4px;color:var(--indigo);">Bahan (1 Porsi Balita):</div>
+    <p style="margin:0 0 12px;line-height:1.55;">${m.ingredients}</p>
+    <div style="font-weight:800;margin-bottom:4px;color:var(--indigo);">Cara Membuat:</div>
+    <p style="margin:0;line-height:1.55;">${m.steps}</p>
+  `;
+  document.getElementById('medDetailOverlay').classList.add('open');
+}
+
+// ==================== 4. STATE, AUTH & CLOUD SYNC ====================
 const DEFAULT_DB = {
   profilePic: "",
   measurements: [
@@ -855,24 +1322,42 @@ const DEFAULT_DB = {
     { id:"V14", name:"PCV Booster", status:"done", date:"2026-11-15" },
     { id:"V15", name:"Varicella (Bulan Depan)", status:"next", date:"2027-01-10" },
     { id:"V16", name:"Hepatitis A (Bulan Depan)", status:"next", date:"2027-01-10" },
-    { id:"V17", name:"Vitamin A Kapsul Merah", status:"upcoming", date:"2027-02-01" }
+    { id:"V17", "name":"Vitamin A Kapsul Merah", status:"upcoming", date:"2027-02-01" }
   ],
   milestones: [
-    { id:"MS1", domain:"Gerak Kasar", title:"Berjalan stabil tanpa jatuh / terhuyung", status:"yes", date:"2026-11-12" },
-    { id:"MS2", domain:"Gerak Kasar", title:"Membungkuk memungut mainan lalu berdiri lagi", status:"yes", date:"2026-11-18" },
-    { id:"MS3", domain:"Gerak Halus", title:"Menyusun menara 2 kubus", status:"yes", date:"2026-11-22" },
-    { id:"MS4", domain:"Gerak Halus", title:"Memegang krayon & mencoret-coret kertas", status:"not_yet", date:"" },
-    { id:"MS5", domain:"Bicara & Bahasa", title:"Memanggil Bapak / Bunda dengan tepat", status:"yes", date:"2026-11-05" },
-    { id:"MS6", domain:"Bicara & Bahasa", title:"Menyebut 1-6 kata bermakna & ikut perintah sederhana", status:"yes", date:"2026-11-25" },
-    { id:"MS7", domain:"Sosial & Kemandirian", title:"Menunjuk benda yang diinginkan tanpa merengek", status:"yes", date:"2026-11-19" },
-    { id:"MS8", domain:"Sosial & Kemandirian", title:"Bertepuk tangan & melambaikan tangan", status:"yes", date:"2026-11-08" }
+    { id:"MS1", band:"12-17 bln", domain:"Gerak Kasar", title:"Berjalan stabil tanpa jatuh / terhuyung", status:"yes", date:"2026-11-12" },
+    { id:"MS2", band:"12-17 bln", domain:"Gerak Kasar", title:"Membungkuk memungut mainan lalu berdiri lagi", status:"yes", date:"2026-11-18" },
+    { id:"MS3", band:"12-17 bln", domain:"Gerak Halus", title:"Menyusun menara 2 kubus", status:"yes", date:"2026-11-22" },
+    { id:"MS4", band:"12-17 bln", domain:"Gerak Halus", title:"Memegang krayon & mencoret-coret kertas", status:"not_yet", date:"" },
+    { id:"MS5", band:"12-17 bln", domain:"Bicara & Bahasa", title:"Memanggil Bapak / Bunda dengan tepat", status:"yes", date:"2026-11-05" },
+    { id:"MS6", band:"12-17 bln", domain:"Bicara & Bahasa", title:"Menyebut 1-6 kata bermakna & ikut perintah sederhana", status:"yes", date:"2026-11-25" },
+    { id:"MS7", band:"12-17 bln", domain:"Sosial & Kemandirian", title:"Menunjuk benda yang diinginkan tanpa merengek", status:"yes", date:"2026-11-19" },
+    { id:"MS8", band:"12-17 bln", domain:"Sosial & Kemandirian", title:"Bertepuk tangan & melambaikan tangan", status:"yes", date:"2026-11-08" },
+
+    { id:"MS9",  band:"18-23 bln", domain:"Gerak Kasar", title:"Berjalan mundur 5 langkah & naik tangga berpegangan", status:"not_yet", date:"" },
+    { id:"MS10", band:"18-23 bln", domain:"Gerak Halus", title:"Menyusun menara 4 kubus & menggelindingkan bola", status:"not_yet", date:"" },
+    { id:"MS11", band:"18-23 bln", domain:"Bicara & Bahasa", title:"Menyebut 7-20 kata bermakna & menunjuk bagian tubuh", status:"not_yet", date:"" },
+    { id:"MS12", band:"18-23 bln", domain:"Sosial & Kemandirian", title:"Minum dari gelas sendiri & meniru pekerjaan rumah", status:"not_yet", date:"" },
+
+    { id:"MS13", band:"24-35 bln", domain:"Gerak Kasar", title:"Naik tangga mandiri (1 kaki tiap anak tangga) & menendang bola", status:"not_yet", date:"" },
+    { id:"MS14", band:"24-35 bln", domain:"Gerak Halus", title:"Menyusun menara 6-8 kubus & mencoret garis lurus", status:"not_yet", date:"" },
+    { id:"MS15", band:"24-35 bln", domain:"Bicara & Bahasa", title:"Merangkai 2-3 kata bermakna (subjek + predikat)", status:"not_yet", date:"" },
+    { id:"MS16", band:"24-35 bln", domain:"Sosial & Kemandirian", title:"Melepas pakaian sederhana & makan dengan sendok", status:"not_yet", date:"" },
+
+    { id:"MS17", band:"36-47 bln", domain:"Gerak Kasar", title:"Melompat dengan 2 kaki & mengayuh sepeda roda tiga", status:"not_yet", date:"" },
+    { id:"MS18", band:"36-47 bln", domain:"Gerak Halus", title:"Menggambar garis lurus/lingkaran & memakai baju sendiri", status:"not_yet", date:"" },
+    { id:"MS19", band:"36-47 bln", domain:"Bicara & Bahasa", title:"Menyebut nama lengkap, umur, serta memakai kalimat 3-4 kata", status:"not_yet", date:"" },
+    { id:"MS20", band:"36-47 bln", domain:"Body Safety & Sosial", title:"Mengenal 4 area tubuh privat (mulut, dada, alat kelamin, pantat) & aturan sentuhan aman", status:"not_yet", date:"" },
+
+    { id:"MS21", band:"48-72 bln", domain:"Gerak Kasar", title:"Berdiri 1 kaki 5-10 detik & melompat dengan 1 kaki", status:"not_yet", date:"" },
+    { id:"MS22", band:"48-72 bln", domain:"Gerak Halus", title:"Menggambar orang (kepala-badan-kaki) & menggunting mengikuti garis", status:"not_yet", date:"" },
+    { id:"MS23", band:"48-72 bln", domain:"Bicara & Bahasa", title:"Bercerita lancar & mengerti lawan kata (panas-dingin, besar-kecil)", status:"not_yet", date:"" },
+    { id:"MS24", band:"48-72 bln", domain:"Sosial & Kemandirian", title:"Bermain aturan bersama teman (tahap Game) & menggosok gigi mandiri", status:"not_yet", date:"" }
   ],
   photos: {}
 };
 
 let DB = JSON.parse(localStorage.getItem('nayu_tracker_db_v1') || 'null') || structuredClone(DEFAULT_DB);
-
-// Opsional: Bapak bisa langsung tempel URL Web App Apps Script di sini agar di HP Bunda tidak perlu setting URL lagi
 const DEFAULT_API_URL = '';
 
 let API_URL = localStorage.getItem('nayu_api_url') || DEFAULT_API_URL;
@@ -885,9 +1370,7 @@ const LOCAL_ACCOUNTS = {
   "af97b2456f663d4cfd77240995635149a7f23047d69e396a49115f1eb52e132e": { user: "hasbih", name: "Bapak Hasbih" }
 };
 
-function saveLocalDB() {
-  localStorage.setItem('nayu_tracker_db_v1', JSON.stringify(DB));
-}
+function saveLocalDB() { localStorage.setItem('nayu_tracker_db_v1', JSON.stringify(DB)); }
 
 function showToast(msg) {
   const t = document.getElementById('toast');
@@ -897,7 +1380,6 @@ function showToast(msg) {
   window._toastTimer = setTimeout(() => t.style.display = 'none', 2800);
 }
 
-// ==================== 3. USERNAME & PASSWORD AUTH + CLOUD SYNC ====================
 async function sha256Hex(str) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
   return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
@@ -915,14 +1397,10 @@ async function handleLoginSubmit(e) {
 
   try {
     if (API_URL) {
-      // Verifikasi langsung ke server Google Apps Script
       const res = await fetch(`${API_URL}?username=${encodeURIComponent(u)}&password=${encodeURIComponent(p)}`, { redirect: 'follow' });
       const data = await res.json();
-      if (!data.ok) {
-        throw new Error(data.error || 'Username atau password salah.');
-      }
-      AUTH_USER = u;
-      AUTH_PASS = p;
+      if (!data.ok) throw new Error(data.error || 'Username atau password salah.');
+      AUTH_USER = u; AUTH_PASS = p;
       AUTH_NAME = data.displayName || (u === 'hasbih' ? 'Bapak Hasbih' : 'Bunda Aisyah');
       localStorage.setItem('nayu_auth_user', AUTH_USER);
       localStorage.setItem('nayu_auth_pass', AUTH_PASS);
@@ -931,26 +1409,23 @@ async function handleLoginSubmit(e) {
       setSyncStatus('online');
       updateUserUI();
       closeOverlay('loginOverlay');
-      showToast('👋 Selamat datang, ' + AUTH_NAME + '!');
+      renderKompasParenting();
+      showToast('Selamat datang, ' + AUTH_NAME);
     } else {
-      // Verifikasi lokal via SHA-256 (jika URL Apps Script belum dipasang)
       const hash = await sha256Hex(u + ':' + p);
       const acc = LOCAL_ACCOUNTS[hash];
-      if (!acc) {
-        throw new Error('Username atau password salah.');
-      }
-      AUTH_USER = acc.user;
-      AUTH_PASS = p;
-      AUTH_NAME = acc.name;
+      if (!acc) throw new Error('Username atau password salah.');
+      AUTH_USER = acc.user; AUTH_PASS = p; AUTH_NAME = acc.name;
       localStorage.setItem('nayu_auth_user', AUTH_USER);
       localStorage.setItem('nayu_auth_pass', AUTH_PASS);
       localStorage.setItem('nayu_auth_name', AUTH_NAME);
       updateUserUI();
       closeOverlay('loginOverlay');
-      showToast('👋 Selamat datang, ' + AUTH_NAME + ' (Mode Lokal)');
+      renderKompasParenting();
+      showToast('Selamat datang, ' + AUTH_NAME);
     }
   } catch (err) {
-    errBox.textContent = '⚠️ ' + err.message;
+    errBox.textContent = err.message;
     errBox.style.display = 'block';
   } finally {
     btn.disabled = false;
@@ -971,24 +1446,19 @@ function updateUserUI() {
 }
 
 function logoutUser() {
-  AUTH_USER = '';
-  AUTH_PASS = '';
-  AUTH_NAME = '';
+  AUTH_USER = ''; AUTH_PASS = ''; AUTH_NAME = '';
   localStorage.removeItem('nayu_auth_user');
   localStorage.removeItem('nayu_auth_pass');
   localStorage.removeItem('nayu_auth_name');
   setSyncStatus('');
   updateUserUI();
   closeOverlay('settingsOverlay');
-  document.getElementById('loginUsername').value = '';
-  document.getElementById('loginPassword').value = '';
   document.getElementById('loginOverlay').classList.add('open');
-  showToast('🔒 Berhasil keluar.');
+  showToast('Berhasil keluar');
 }
 
 function setSyncStatus(state) {
-  const dot = document.getElementById('syncDot');
-  dot.className = 'sync-dot ' + state;
+  document.getElementById('syncDot').className = 'sync-dot ' + state;
 }
 
 function applyCloudData(data) {
@@ -1014,18 +1484,13 @@ async function syncFromCloud() {
   try {
     const res = await fetch(`${API_URL}?username=${encodeURIComponent(AUTH_USER)}&password=${encodeURIComponent(AUTH_PASS)}`, { redirect: 'follow' });
     const data = await res.json();
-    if (!data.ok) {
-      if (data.code === 'UNAUTHORIZED') {
-        logoutUser();
-      }
-      throw new Error(data.error || 'Gagal sinkronisasi');
-    }
+    if (!data.ok) { if (data.code === 'UNAUTHORIZED') logoutUser(); throw new Error(data.error || 'Gagal sinkronisasi'); }
     applyCloudData(data);
     setSyncStatus('online');
-    showToast('☁️ Tersinkron dengan Google Sheets!');
+    showToast('Tersinkron dengan Google Sheets');
   } catch (err) {
     setSyncStatus('');
-    showToast('⚠️ ' + err.message);
+    showToast(err.message);
   }
 }
 
@@ -1034,21 +1499,17 @@ async function postToCloud(payload) {
   setSyncStatus('syncing');
   try {
     const res = await fetch(API_URL, {
-      method: 'POST',
-      redirect: 'follow',
+      method: 'POST', redirect: 'follow',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ ...payload, username: AUTH_USER, password: AUTH_PASS })
     });
     const data = await res.json();
     setSyncStatus(data.ok ? 'online' : '');
     return data;
-  } catch (err) {
-    setSyncStatus('');
-    return null;
-  }
+  } catch (err) { setSyncStatus(''); return null; }
 }
 
-// ==================== 4. IMAGE COMPRESSION & PROFILE UPLOAD ====================
+// ==================== 5. IMAGE COMPRESSION ====================
 function compressSquareImage(file, maxSize = 600, quality = 0.82) {
   return new Promise((resolve) => {
     const reader = new FileReader();
@@ -1059,10 +1520,8 @@ function compressSquareImage(file, maxSize = 600, quality = 0.82) {
         const sx = (img.width - side) / 2;
         const sy = (img.height - side) / 2;
         const canvas = document.createElement('canvas');
-        canvas.width = maxSize;
-        canvas.height = maxSize;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, sx, sy, side, side, 0, 0, maxSize, maxSize);
+        canvas.width = maxSize; canvas.height = maxSize;
+        canvas.getContext('2d').drawImage(img, sx, sy, side, side, 0, 0, maxSize, maxSize);
         resolve(canvas.toDataURL('image/jpeg', quality));
       };
       img.src = e.target.result;
@@ -1071,14 +1530,12 @@ function compressSquareImage(file, maxSize = 600, quality = 0.82) {
   });
 }
 
-function triggerProfileUpload() {
-  document.getElementById('profileFileInput').click();
-}
+function triggerProfileUpload() { document.getElementById('profileFileInput').click(); }
 
 async function handleProfilePicChange(e) {
   const file = e.target.files[0];
   if (!file) return;
-  showToast('📷 Memproses foto profil Nayu...');
+  showToast('Memproses foto profil Nayu...');
   const base64 = await compressSquareImage(file, 400, 0.82);
   DB.profilePic = base64;
   saveLocalDB();
@@ -1087,22 +1544,22 @@ async function handleProfilePicChange(e) {
   if (cloud && cloud.ok && cloud.url) {
     DB.profilePic = cloud.url;
     saveLocalDB();
-    showToast('✅ Foto profil Nayu tersimpan di Google Drive!');
+    showToast('Foto profil Nayu tersimpan di Google Drive');
   } else {
-    showToast('✅ Foto profil Nayu diperbarui!');
+    showToast('Foto profil Nayu diperbarui');
   }
 }
 
 function renderProfileAvatar() {
   const el = document.getElementById('profileAvatar');
   if (DB.profilePic) {
-    el.innerHTML = `<img src="${DB.profilePic}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" alt="Nayu" />`;
+    el.innerHTML = `<img src="${DB.profilePic}" style="width:100%;height:100%;object-fit:cover;" alt="Nayu" />`;
   } else {
-    el.innerHTML = '👧🏻';
+    el.textContent = 'N';
   }
 }
 
-// ==================== 5. AGE & WHO INTERPOLATION ====================
+// ==================== 6. AGE, WHO & HOME ====================
 let selectedDate = new Date();
 
 function getAgeObj(targetDate) {
@@ -1124,8 +1581,8 @@ function interpolateWHO(exactMonths) {
   const a = WHO_GIRLS[lo], b = WHO_GIRLS[hi];
   const lerp = (idx) => +(a[idx] + t * (b[idx] - a[idx])).toFixed(1);
   return {
-    wMin: +(lerp(1) - 0.5).toFixed(1), wMax: +(lerp(1) + 0.6).toFixed(1), wMed: lerp(1),
-    hMin: +(lerp(4) - 1.5).toFixed(1), hMax: +(lerp(4) + 1.6).toFixed(1), hMed: lerp(4),
+    wMin: +(lerp(1) - 0.5).toFixed(1), wMax: +(lerp(1) + 0.6).toFixed(1),
+    hMin: +(lerp(4) - 1.5).toFixed(1), hMax: +(lerp(4) + 1.6).toFixed(1),
     hcMin: lerp(6), hcMax: lerp(7)
   };
 }
@@ -1143,7 +1600,7 @@ function renderTimeline() {
     const age = getAgeObj(d);
     const chip = document.createElement('div');
     const isSel = d.toISOString().slice(0,10) === selStr;
-    chip.className = 'day-chip' + (isSel ? ' active' : '');
+    chip.className = 'day-chip tactile' + (isSel ? ' active' : '');
     chip.innerHTML = `${age.months} bln<br><span style="font-size:10px;opacity:0.85;">${age.remDays} hr</span>`;
     chip.onclick = () => { selectedDate = d; renderHome(); };
     container.appendChild(chip);
@@ -1153,8 +1610,7 @@ function renderTimeline() {
 }
 
 function jumpToMonth(m) {
-  const d = new Date(DOB.getTime() + Math.round(m * DAYS_PER_MONTH) * 86400000);
-  selectedDate = d;
+  selectedDate = new Date(DOB.getTime() + Math.round(m * DAYS_PER_MONTH) * 86400000);
   renderHome();
 }
 function jumpToToday() { selectedDate = new Date(); renderHome(); }
@@ -1167,7 +1623,7 @@ function renderHome() {
   const who = interpolateWHO(age.exactMonths);
   const latest = DB.measurements[DB.measurements.length - 1] || { weight: 9.1, height: 75.2, head: 45.4 };
 
-  document.getElementById('dailyTitle').textContent = `Nayu : Saya ${age.months} bulan ${age.remDays} hari`;
+  document.getElementById('dailyTitle').textContent = `Usia ${age.months} bulan ${age.remDays} hari`;
   document.getElementById('actualWeight').textContent = String(latest.weight).replace('.',',') + ' kg';
   document.getElementById('actualHeight').textContent = String(latest.height).replace('.',',') + ' cm';
   document.getElementById('actualHead').textContent = String(latest.head).replace('.',',') + ' cm';
@@ -1176,9 +1632,8 @@ function renderHome() {
   document.getElementById('idealHeight').textContent = `Ideal: ${who.hMin}–${who.hMax}`;
   document.getElementById('idealHead').textContent = `Ideal: ${who.hcMin}–${who.hcMax}`;
 
-  document.getElementById('dailyTipBox').innerHTML = `<b>💭 Suara Hati Nayu:</b><br>"${TIPS_BY_PHASE[age.diffDays % TIPS_BY_PHASE.length]}"`;
+  document.getElementById('dailyTipBox').innerHTML = `<b>Suara Hati Nayu:</b> "${TIPS_BY_PHASE[age.diffDays % TIPS_BY_PHASE.length]}"`;
 
-  // Calorie by phase
   if (age.months < 6) {
     document.getElementById('dailyCalorieVal').textContent = '550 kkal/hari';
     document.getElementById('dailyCalorieSub').textContent = 'ASI Eksklusif • Protein 9g • Lemak 31g';
@@ -1194,20 +1649,54 @@ function renderHome() {
   document.getElementById('stimListHome').innerHTML = STIM_SDIDTK[phaseKey].map(s => `<li>${s}</li>`).join('');
 
   renderTimeline();
+  renderKompasParenting();
+  renderRoutineReminders();
 }
 
-// ==================== 6. QUICK CHECK HARIAN ====================
+function renderRoutineReminders() {
+  const now = new Date();
+  const y = now.getFullYear();
+  // Next Vitamin A (Feb 1 or Aug 1)
+  let nextVitA = new Date(y, 1, 1);
+  if (now > nextVitA) nextVitA = new Date(y, 7, 1);
+  if (now > nextVitA) nextVitA = new Date(y + 1, 1, 1);
+  const daysVitA = Math.max(0, Math.ceil((nextVitA - now) / 86400000));
+  const vitAMonth = nextVitA.getMonth() === 1 ? 'Februari' : 'Agustus';
+
+  // Next 6-Month Dental Checkup from DOB (Nov 4 -> May 4 / Nov 4)
+  let nextDental = new Date(y, 4, 4);
+  if (now > nextDental) nextDental = new Date(y, 10, 4);
+  if (now > nextDental) nextDental = new Date(y + 1, 4, 4);
+  const daysDental = Math.max(0, Math.ceil((nextDental - now) / 86400000));
+  const dentalLabel = nextDental.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+
+  document.getElementById('routineReminderList').innerHTML = `
+    <div class="stat-box" style="text-align:left;padding:12px;">
+      <div class="lbl">Vitamin A Kapsul Merah</div>
+      <div class="val" style="font-size:15px;">${daysVitA} hari lagi</div>
+      <div class="ideal" style="color:var(--muted);">Jadwal ${vitAMonth} ${nextVitA.getFullYear()}</div>
+    </div>
+    <div class="stat-box" style="text-align:left;padding:12px;">
+      <div class="lbl">Kontrol Gigi (Per 6 Bln)</div>
+      <div class="val" style="font-size:15px;">${daysDental} hari lagi</div>
+      <div class="ideal" style="color:var(--muted);">Target ${dentalLabel}</div>
+    </div>
+  `;
+}
+
+// ==================== 7. QUICK CHECK HARIAN ====================
 let dailyDraft = { eat_status: 'Lahap', vit_d3: true, stim_done: false };
 function setDailyField(key, val, btn) {
   dailyDraft[key] = val;
   btn.parentElement.querySelectorAll('.pill-opt').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
+  if (val === 'GTM') setParentingMode('tantrum');
 }
 function toggleDailyBool(key, btn) {
   dailyDraft[key] = !dailyDraft[key];
   btn.classList.toggle('active', dailyDraft[key]);
-  if (key === 'vit_d3') btn.textContent = dailyDraft[key] ? '☀️ Vit D3: Sudah' : '☀️ Vit D3: Belum';
-  if (key === 'stim_done') btn.textContent = dailyDraft[key] ? '🧩 Stimulasi: Sudah' : '🧩 Stimulasi: Belum';
+  if (key === 'vit_d3') btn.textContent = dailyDraft[key] ? 'Vit D3: Sudah' : 'Vit D3: Belum';
+  if (key === 'stim_done') btn.textContent = dailyDraft[key] ? 'Stimulasi: Sudah' : 'Stimulasi: Belum';
 }
 async function saveDailyQuickCheck() {
   const today = new Date().toISOString().slice(0,10);
@@ -1215,10 +1704,10 @@ async function saveDailyQuickCheck() {
   saveLocalDB();
   document.getElementById('dailySavedBadge').style.display = 'inline-flex';
   await postToCloud({ action: 'saveDailyLog', date: today, ...dailyDraft, sleep_hours: 13 });
-  showToast('✅ Catatan harian Nayu tersimpan!');
+  showToast('Catatan harian Nayu tersimpan');
 }
 
-// ==================== 7. MEASURE & SICK BOTTOM SHEET ====================
+// ==================== 8. MEASURE & SICK BOTTOM SHEET ====================
 let measState = { activeField: 'weight', weight: '9,1', height: '75,2', head: '45,4', date: new Date().toISOString().slice(0,10), location: 'Posyandu' };
 
 function openRecordSheet(tab) {
@@ -1241,6 +1730,11 @@ function switchRecordTab(tab) {
   document.getElementById('recTabSick').classList.toggle('active', tab === 'sick');
   document.getElementById('recBodyMeasure').style.display = tab === 'measure' ? 'block' : 'none';
   document.getElementById('recBodySick').style.display = tab === 'sick' ? 'block' : 'none';
+}
+
+function toggleDiarrheaBox() {
+  const cat = document.getElementById('sickCategory').value;
+  document.getElementById('diarrheaProtocolBox').style.display = cat === 'Diare/Pencernaan' ? 'block' : 'none';
 }
 
 function selectMeasField(f) {
@@ -1283,7 +1777,7 @@ async function saveMeasurement() {
   closeOverlay('recordOverlay');
   renderAll();
   await postToCloud({ action: 'addMeasurement', ...rec });
-  showToast(`✅ Ukuran Nayu (${w} kg / ${h} cm) tersimpan!`);
+  showToast(`Ukuran Nayu (${w} kg / ${h} cm) tersimpan`);
 }
 
 async function saveMedicalRecord() {
@@ -1292,7 +1786,7 @@ async function saveMedicalRecord() {
   const title = document.getElementById('sickTitle').value.trim();
   const facility = document.getElementById('sickFacility').value.trim() || 'Rumah / Klinik';
   const summary = document.getElementById('sickSummary').value.trim();
-  if (!title) { showToast('⚠️ Isi judul keluhan/kunjungan dulu ya.'); return; }
+  if (!title) { showToast('Isi judul keluhan/kunjungan terlebih dahulu'); return; }
   const rec = {
     id: 'MED-'+Date.now(), date, category, title, facility, doctor: '-', summary,
     detail: { noDoc: 'Input Bapak/Bunda', rows: [['Tanggal', date],['Lokasi/RS', facility],['Catatan', summary || '-']] }
@@ -1304,10 +1798,10 @@ async function saveMedicalRecord() {
   closeOverlay('recordOverlay');
   renderMedical();
   await postToCloud({ action: 'addMedicalRecord', ...rec });
-  showToast('✅ Rekam medis baru ditambahkan!');
+  showToast('Rekam medis baru ditambahkan');
 }
 
-// ==================== 8. TUMBUH (SUMMARY, WHO CHART, MILESTONES) ====================
+// ==================== 9. TUMBUH (SUMMARY, WHO CHART, MILESTONES) ====================
 let whoChartInst = null;
 let currentSummaryMode = 'week';
 
@@ -1325,16 +1819,21 @@ function renderSummaryText() {
   const doneMs = DB.milestones.filter(m => m.status === 'yes').length;
   if (currentSummaryMode === 'week') {
     document.getElementById('plainSummaryText').innerHTML =
-      `Minggu ini Nayu aktif belajar keseimbangan dan sudah menyelesaikan <b>${doneMs} dari ${DB.milestones.length} milestone</b> fase 12–17 bulan. Berat terakhir <b>${String(latest.weight).replace('.',',')} kg</b> (${latest.location}) berada di rentang <b>Normal WHO</b>. Target fokus Bapak & Bunda minggu ini: jaga asupan protein hewani, Vitamin D3 harian, dan persiapkan vaksin <b>Varicella & Hepatitis A</b> bulan depan.`;
+      `Minggu ini Nayu aktif melatih keseimbangan dan telah menyelesaikan <b>${doneMs} dari ${DB.milestones.length} milestone</b> fase 12–17 bulan. Berat terakhir <b>${String(latest.weight).replace('.',',')} kg</b> (${latest.location}) berada di rentang <b>Normal WHO</b>. Fokus Bapak & Bunda minggu ini: pastikan asupan protein hewani, Vitamin D3 harian, serta persiapan vaksin <b>Varicella & Hepatitis A</b> bulan depan.`;
   } else {
     document.getElementById('plainSummaryText').innerHTML =
-      `Sejak lahir (2,62 kg / 47 cm), Nayu sudah bertambah <b>+${gainW} kg</b> menjadi <b>${String(latest.weight).replace('.',',')} kg</b> dengan panjang <b>${String(latest.height).replace('.',',')} cm</b> dan lingkar kepala <b>${String(latest.head).replace('.',',')} cm</b>. Sebanyak <b>14 imunisasi dasar & lanjutan</b> sudah tuntas (termasuk PCV Booster). Pertumbuhan Nayu mengikuti kurva hijau WHO dengan baik.`;
+      `Sejak lahir (2,62 kg / 47 cm), berat Nayu bertambah <b>+${gainW} kg</b> menjadi <b>${String(latest.weight).replace('.',',')} kg</b> dengan panjang <b>${String(latest.height).replace('.',',')} cm</b> dan lingkar kepala <b>${String(latest.head).replace('.',',')} cm</b>. Sebanyak <b>14 imunisasi dasar & lanjutan</b> telah tuntas (termasuk PCV Booster). Pertumbuhan Nayu mengikuti jalur normal kurva WHO.`;
   }
 }
 
 function renderWHOChart(type = 'wfa') {
-  document.getElementById('chartWfaBtn').classList.toggle('active', type==='wfa');
-  document.getElementById('chartLhfaBtn').classList.toggle('active', type==='lhfa');
+  const wfaBtn = document.getElementById('chartWfaBtn');
+  const lhfaBtn = document.getElementById('chartLhfaBtn');
+  wfaBtn.style.background = type==='wfa' ? '#FFFFFF' : 'transparent';
+  wfaBtn.style.color = type==='wfa' ? '#292075' : '#FFFFFF';
+  lhfaBtn.style.background = type==='lhfa' ? '#FFFFFF' : 'transparent';
+  lhfaBtn.style.color = type==='lhfa' ? '#292075' : '#FFFFFF';
+
   const ctx = document.getElementById('whoChart');
   if (whoChartInst) whoChartInst.destroy();
   const labels = [0,1,2,3,6,9,12,15,18,24];
@@ -1348,45 +1847,69 @@ function renderWHOChart(type = 'wfa') {
     type: 'line',
     data: {
       datasets: [
-        { label: '+2 SD', data: labels.map(x => ({x, y: WHO_GIRLS[x][iPos2]})), borderColor:'#94A3B8', borderWidth:1, pointRadius:0, tension:0.35 },
-        { label: 'Median (P50)', data: labels.map(x => ({x, y: WHO_GIRLS[x][iMed]})), borderColor:'#24639C', borderWidth:2, pointRadius:0, tension:0.35 },
-        { label: '-2 SD', data: labels.map(x => ({x, y: WHO_GIRLS[x][iNeg2]})), borderColor:'#DC2626', borderDash:[5,4], borderWidth:1.5, pointRadius:0, tension:0.35 },
+        { label: '+2 SD', data: labels.map(x => ({x, y: WHO_GIRLS[x][iPos2]})), borderColor:'rgba(255,255,255,0.35)', borderWidth:1.2, pointRadius:0, tension:0.35 },
+        { label: 'Median WHO', data: labels.map(x => ({x, y: WHO_GIRLS[x][iMed]})), borderColor:'#38BDF8', borderWidth:2.2, pointRadius:0, tension:0.35 },
+        { label: '-2 SD', data: labels.map(x => ({x, y: WHO_GIRLS[x][iNeg2]})), borderColor:'#FB7185', borderDash:[5,4], borderWidth:1.5, pointRadius:0, tension:0.35 },
         {
-          label: 'Nayu', data: nayuPts, borderColor:'#D97706', borderWidth:2.5,
-          pointBackgroundColor: nayuPts.map(p => p.loc === 'Rumah' ? '#FFFFFF' : '#D97706'),
-          pointBorderColor: '#D97706', pointBorderWidth: 2.5, pointRadius: 5, tension: 0.25
+          label: 'Nayu', data: nayuPts, borderColor:'#FBBF24', borderWidth:3,
+          pointBackgroundColor: nayuPts.map(p => p.loc === 'Rumah' ? '#292075' : '#FBBF24'),
+          pointBorderColor: '#FBBF24', pointBorderWidth: 2.5, pointRadius: 5.5, tension: 0.25
         }
       ]
     },
     options: {
       scales: {
-        x: { type:'linear', min:0, max:24, title:{ display:true, text:'Usia (Bulan)' } },
-        y: { title:{ display:true, text: type==='wfa' ? 'Berat (kg)' : 'Panjang (cm)' } }
+        x: { type:'linear', min:0, max:24, ticks:{ color:'#C4BEFF' }, grid:{ color:'rgba(255,255,255,0.08)' }, title:{ display:true, text:'Usia (Bulan)', color:'#C4BEFF' } },
+        y: { ticks:{ color:'#C4BEFF' }, grid:{ color:'rgba(255,255,255,0.08)' }, title:{ display:true, text: type==='wfa' ? 'Berat (kg)' : 'Panjang (cm)', color:'#C4BEFF' } }
       },
-      plugins: { legend: { position:'bottom', labels:{ boxWidth:10, font:{ size:11 } } } }
+      plugins: { legend: { position:'bottom', labels:{ color:'#FFFFFF', boxWidth:10, font:{ size:11 } } } }
     }
   });
 }
 
+let activeMsBand = '12-17 bln';
+function selectMsBand(band, btn) {
+  activeMsBand = band;
+  document.querySelectorAll('#msBandChips .pill-opt').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMilestones();
+}
+
 function renderMilestones() {
   const list = document.getElementById('milestoneList');
-  const doneCount = DB.milestones.filter(m => m.status === 'yes').length;
-  document.getElementById('msProgressBadge').textContent = `${doneCount}/${DB.milestones.length} Selesai`;
-  list.innerHTML = DB.milestones.map(m => `
+  // Ensure backward compatibility if cloud DB only has 8 items without band
+  const allMs = DEFAULT_DB.milestones.map(def => {
+    const saved = DB.milestones.find(x => x.id === def.id);
+    return saved ? { ...def, ...saved, band: saved.band || def.band } : def;
+  });
+  const filtered = allMs.filter(m => m.band === activeMsBand);
+  const doneCount = filtered.filter(m => m.status === 'yes').length;
+  document.getElementById('msProgressBadge').textContent = `${doneCount}/${filtered.length} Selesai`;
+  list.innerHTML = filtered.map(m => `
     <div class="ms-item">
-      <div style="font-size:11px;font-weight:700;color:var(--primary);">${m.domain} ${m.date ? '• sejak '+m.date : ''}</div>
-      <div style="font-size:13.5px;font-weight:700;margin-top:2px;">${m.title}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:11px;font-weight:800;color:var(--indigo);">${m.domain}</span>
+        <span style="font-size:10.5px;font-weight:700;color:${m.status==='yes'?'#059669':'#B45309'};">
+          ${m.status==='yes' ? (m.date ? 'Tercapai '+m.date : 'Tercapai') : 'Fase Maturasi Berjalan (Readiness)'}
+        </span>
+      </div>
+      <div style="font-size:13.5px;font-weight:800;margin-top:4px;">${m.title}</div>
       <div class="ms-actions">
-        <button class="ms-btn yes ${m.status==='yes'?'active':''}" onclick="toggleMs('${m.id}','yes')">✓ Sudah</button>
-        <button class="ms-btn no ${m.status!=='yes'?'active':''}" onclick="toggleMs('${m.id}','not_yet')">🕒 Belum</button>
+        <button class="ms-btn yes ${m.status==='yes'?'active':''}" onclick="toggleMs('${m.id}','yes')">Sudah Bisa</button>
+        <button class="ms-btn no ${m.status!=='yes'?'active':''}" onclick="toggleMs('${m.id}','not_yet')">Belum</button>
       </div>
     </div>
   `).join('');
 }
 
 async function toggleMs(id, status) {
-  const m = DB.milestones.find(x => x.id === id);
-  if (!m) return;
+  let m = DB.milestones.find(x => x.id === id);
+  if (!m) {
+    const def = DEFAULT_DB.milestones.find(x => x.id === id);
+    if (!def) return;
+    m = { ...def };
+    DB.milestones.push(m);
+  }
   m.status = status;
   m.date = status === 'yes' ? new Date().toISOString().slice(0,10) : '';
   saveLocalDB();
@@ -1395,7 +1918,7 @@ async function toggleMs(id, status) {
   await postToCloud({ action: 'toggleMilestone', id, status, date: m.date });
 }
 
-// ==================== 9. MEDIS, VAKSIN & ALBUM ====================
+// ==================== 10. MEDIS, VAKSIN & ALBUM ====================
 let medFilter = 'Semua';
 let wbcChartInst = null;
 
@@ -1403,13 +1926,16 @@ function renderVaccines() {
   const done = DB.vaccines.filter(v => v.status === 'done').length;
   document.getElementById('vacCountBadge').textContent = `${done} Selesai`;
   document.getElementById('vaccineList').innerHTML = DB.vaccines.map(v => `
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">
-      <div>
-        <div style="font-size:13px;font-weight:700;">${v.name}</div>
+    <div class="clay-row-item" style="padding:10px 12px;">
+      <div class="row-sq ${v.status==='done'?'sq-emerald':(v.status==='next'?'sq-coral':'sq-cyan')}" style="width:36px;height:36px;border-radius:12px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div style="flex:1;">
+        <div style="font-size:13px;font-weight:800;">${v.name}</div>
         <div style="font-size:11px;color:var(--muted);">${v.date || '-'}</div>
       </div>
-      <button class="badge ${v.status==='done'?'badge-green':(v.status==='next'?'badge-amber':'badge-blue')}" style="border:none;cursor:pointer;" onclick="toggleVac('${v.id}')">
-        ${v.status==='done'?'✓ Selesai':(v.status==='next'?'🔔 Bulan Depan':'📅 Terjadwal')}
+      <button class="badge ${v.status==='done'?'badge-emerald':(v.status==='next'?'badge-amber':'badge-indigo')}" style="border:none;cursor:pointer;" onclick="toggleVac('${v.id}')">
+        ${v.status==='done'?'Selesai':(v.status==='next'?'Bulan Depan':'Terjadwal')}
       </button>
     </div>
   `).join('');
@@ -1434,16 +1960,21 @@ function filterMed(cat, btn) {
 
 function renderMedical() {
   const items = DB.medicalRecords.filter(m => medFilter === 'Semua' || m.category === medFilter);
-  document.getElementById('medicalList').innerHTML = items.map(m => `
-    <div class="med-card ${m.category}" onclick="openMedDetail('${m.id}')">
-      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:700;">
-        <span>${m.date} • ${m.facility}</span>
-        <span style="color:var(--primary);">${m.category} ▸</span>
-      </div>
-      <div style="font-size:13.5px;font-weight:800;margin:3px 0;">${m.title}</div>
-      <div style="font-size:12px;color:#475569;">${m.summary}</div>
-    </div>
-  `).join('');
+  document.getElementById('medicalList').innerHTML = items.map(m => {
+    const sqClass = m.category === 'Lab' ? 'sq-coral' : (m.category === 'Radiologi' ? 'sq-indigo' : (m.category === 'Kelahiran' ? 'sq-emerald' : 'sq-cyan'));
+    return `
+      <div class="clay-row-item tactile" onclick="openMedDetail('${m.id}')">
+        <div class="row-sq ${sqClass}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:10.5px;color:var(--indigo);font-weight:800;">${m.date} • ${m.category}</div>
+          <div style="font-size:13.5px;font-weight:800;margin:2px 0;">${m.title}</div>
+          <div style="font-size:11.5px;color:var(--muted);">${m.summary}</div>
+        </div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#68648A" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>`;
+  }).join('');
 
   const ctx = document.getElementById('wbcChart');
   if (wbcChartInst) wbcChartInst.destroy();
@@ -1451,9 +1982,15 @@ function renderMedical() {
     type: 'line',
     data: {
       labels: ['09 Des (IGD)', '15 Des (NICU)', '21 Des (ICU)'],
-      datasets: [{ label:'Leukosit (/mm³)', data:[23530, 15180, 13190], borderColor:'#DC2626', backgroundColor:'rgba(220,38,38,0.1)', fill:true, tension:0.3, pointRadius:4 }]
+      datasets: [{ label:'Leukosit (/mm3)', data:[23530, 15180, 13190], borderColor:'#FBBF24', backgroundColor:'rgba(251,191,36,0.18)', fill:true, tension:0.35, pointRadius:4.5, pointBackgroundColor:'#FBBF24' }]
     },
-    options: { plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:false } } }
+    options: {
+      plugins:{ legend:{ display:false } },
+      scales:{
+        x:{ ticks:{ color:'#C4BEFF', font:{ size:10 } }, grid:{ color:'rgba(255,255,255,0.08)' } },
+        y:{ ticks:{ color:'#C4BEFF', font:{ size:10 } }, grid:{ color:'rgba(255,255,255,0.08)' }, beginAtZero:false }
+      }
+    }
   });
 }
 
@@ -1464,8 +2001,8 @@ function openMedDetail(id) {
   document.getElementById('mdMeta').textContent = `${m.date} • ${m.facility} • ${m.doctor}`;
   const rows = (m.detail && m.detail.rows) ? m.detail.rows : [['Ringkasan', m.summary]];
   document.getElementById('mdBody').innerHTML =
-    (m.detail && m.detail.noDoc ? `<div style="font-size:11.5px;color:var(--primary);font-weight:800;margin-bottom:8px;">No. Dokumen: ${m.detail.noDoc}</div>` : '') +
-    rows.map(r => `<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);"><span style="color:var(--muted);">${r[0]}</span><b style="text-align:right;">${r[1]}</b></div>`).join('');
+    (m.detail && m.detail.noDoc ? `<div style="font-size:11.5px;color:var(--indigo);font-weight:800;margin-bottom:8px;">No. Dokumen: ${m.detail.noDoc}</div>` : '') +
+    rows.map(r => `<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);"><span style="color:var(--muted);">${r[0]}</span><b style="text-align:right;">${r[1]}</b></div>`).join('');
   document.getElementById('medDetailOverlay').classList.add('open');
 }
 
@@ -1486,7 +2023,7 @@ async function handleMonthlyPhotoUpload(e) {
   const file = e.target.files[0];
   if (!file) return;
   const month = document.getElementById('photoMonthSelect').value;
-  showToast(`📸 Mengompresi foto Bulan ${month}...`);
+  showToast(`Mengompresi foto Bulan ${month}...`);
   const base64 = await compressSquareImage(file, 900, 0.8);
   DB.photos[month] = { url: base64, caption: `Nayu Usia ${month} Bulan` };
   saveLocalDB();
@@ -1495,9 +2032,9 @@ async function handleMonthlyPhotoUpload(e) {
   if (cloud && cloud.ok && cloud.url) {
     DB.photos[month].url = cloud.url;
     saveLocalDB();
-    showToast(`✅ Foto Bulan ${month} tersimpan di Google Drive!`);
+    showToast(`Foto Bulan ${month} tersimpan di Google Drive`);
   } else {
-    showToast(`✅ Foto Bulan ${month} ditambahkan!`);
+    showToast(`Foto Bulan ${month} ditambahkan`);
   }
 }
 
@@ -1508,10 +2045,10 @@ function renderPhotoGrid() {
   for (let m = maxM; m >= 0; m--) {
     const p = DB.photos[m];
     html += `
-      <div class="polaroid" onclick="document.getElementById('photoMonthSelect').value=${m};document.getElementById('monthlyPhotoInput').click();">
-        <div class="polaroid-img">${p ? `<img src="${p.url}" />` : '📷'}</div>
-        <div style="font-size:12px;font-weight:800;margin-top:6px;">${m===0?'Lahir (Bln 0)':'Bulan ke-'+m}</div>
-        <div style="font-size:10.5px;color:var(--muted);">${p ? '✓ Tersimpan' : '+ Tap upload'}</div>
+      <div class="polaroid tactile" onclick="document.getElementById('photoMonthSelect').value=${m};document.getElementById('monthlyPhotoInput').click();">
+        <div class="polaroid-img">${p ? `<img src="${p.url}" />` : '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>'}</div>
+        <div style="font-size:12.5px;font-weight:800;margin-top:8px;">${m===0?'Lahir (Bln 0)':'Bulan ke-'+m}</div>
+        <div style="font-size:11px;color:var(--muted);font-weight:600;">${p ? 'Tersimpan' : 'Ketuk untuk upload'}</div>
       </div>`;
   }
   grid.innerHTML = html;
@@ -1520,7 +2057,7 @@ function renderPhotoGrid() {
 let tlTimer = null;
 function playTimelapse() {
   const keys = Object.keys(DB.photos).map(Number).sort((a,b) => a-b);
-  if (!keys.length) { showToast('📸 Upload minimal 1 foto dulu ya Bapak/Bunda!'); return; }
+  if (!keys.length) { showToast('Upload minimal 1 foto terlebih dahulu'); return; }
   const stage = document.getElementById('timelapseStage');
   stage.style.display = 'block';
   let idx = 0;
@@ -1536,27 +2073,27 @@ function playTimelapse() {
 }
 function stopTimelapse() { clearInterval(tlTimer); document.getElementById('timelapseStage').style.display = 'none'; }
 
-// ==================== 10. GRILL-ME DINAMIS 3 LAPIS ====================
+// ==================== 11. GRILL-ME DINAMIS ====================
 const GRILL_THEMES = {
-  0: { name: "Refleksi Mingguan", qs: [
-    { q: "Halo Bapak & Bunda! Bagaimana semangat makan Nayu sepanjang minggu ini?", opts: ["Lahap & menu bervariasi", "Naik-turun tapi masih masuk", "Sering GTM / menolak makan"] },
-    { q: "Bagaimana kondisi napas & tidur Nayu minggu ini? (Penting karena riwayat Pneumonia Des 2025)", opts: ["Napas tenang, tidur pulas", "Sedikit pilek/grok-grok ringan", "Batuk / demam / napas cepat"] },
-    { q: "Apakah Bapak & Bunda sempat melatih stimulasi motorik/bicara & membacakan buku minggu ini?", opts: ["Rutin hampir tiap hari", "Sesekali kalau sempat", "Belum sempat minggu ini"] }
+  0: { name: "Refleksi Mingguan & Coparenting", qs: [
+    { q: "Bagaimana semangat makan Nayu sepanjang minggu ini?", opts: ["Lahap & menu bervariasi", "Naik-turun tapi masih masuk", "Sering GTM / menolak makan"] },
+    { q: "Bagaimana kondisi napas & tidur Nayu minggu ini? (Pantauan pasca Pneumonia Des 2025)", opts: ["Napas tenang, tidur pulas", "Sedikit pilek ringan", "Batuk / demam / napas cepat"] },
+    { q: "Apakah aturan makan, tidur, dan disiplin lembut antara Bapak & Bunda kompak minggu ini?", opts: ["Sangat kompak & bergantian jaga", "Cukup kompak, sesekali berbeda", "Keduanya sedang sangat lelah"] }
   ]},
-  1: { name: "Fokus Nutrisi & Brain Food", qs: [
+  1: { name: "Nutrisi & Brain Food", qs: [
     { q: "Hari ini Nayu sudah dapat protein hewani (telur/ikan/hati/daging) berapa kali?", opts: ["2–3 kali makan utama", "Baru 1 kali", "Belum masuk protein hewani"] },
     { q: "Apakah sudah diberi jeda 1–2 jam antara makan daging/hati dan minum susu?", opts: ["Sudah dipisah 1–2 jam", "Kadang masih berdekatan", "Belum sempat atur jeda"] },
-    { q: "Apakah ada kendala tekstur atau sinyal kenyang/lapar saat makan hari ini?", opts: ["Makan mandiri/lancar", "Agak pilih-pilih tekstur", "Susah buka mulut (GTM)"] }
+    { q: "Bagaimana posisi & suasana makan Nayu hari ini?", opts: ["Duduk tenang tanpa layar HP/TV", "Sambil jalan-jalan", "Susah buka mulut (GTM)"] }
   ]},
-  2: { name: "Fokus Stimulasi IQ • EQ • SQ", qs: [
-    { q: "Hari ini Nayu sudah diajak main stimulasi apa? (Susun 2 kubus / coret krayon / jalan stabil)", opts: ["Sudah main aktif bareng", "Main sendiri saja", "Belum sempat karena sibuk"] },
-    { q: "Apakah Bapak & Bunda sudah membacakan buku gambar & bicara dengan kata utuh hari ini?", opts: ["Sudah, Nayu antusias menunjuk", "Sebentar saja", "Belum hari ini"] },
-    { q: "Bagaimana rutinitas EQ & SQ (murottal tenang / doa pendek / pelukan hangat)?", opts: ["Sudah rutin & mood Nayu ceria", "Nayu agak rewel hari ini", "Belum sempat"] }
+  2: { name: "Stimulasi IQ • EQ • SQ & Literasi", qs: [
+    { q: "Hari ini Nayu sudah diajak main stimulasi apa? (Susun 2 kubus / coret krayon / jalan stabil)", opts: ["Sudah main aktif bareng", "Main sendiri saja", "Belum sempat hari ini"] },
+    { q: "Apakah Bapak atau Bunda sudah melakukan Dialogic Book-Sharing (menunjuk & menamai gambar) hari ini?", opts: ["Sudah, Nayu antusias menunjuk", "Sebentar saja", "Belum hari ini"] },
+    { q: "Bagaimana rutinitas EQ & SQ (murottal tenang / doa pendek / pelukan afirmasi)?", opts: ["Sudah rutin & mood Nayu ceria", "Nayu sempat tantrum/rewel", "Belum sempat"] }
   ]},
-  3: { name: "Fokus Tidur, Vitamin & Imunitas", qs: [
-    { q: "Bagaimana durasi tidur Nayu 24 jam terakhir? (Target 1–2 th: ~13,5 jam total)", opts: ["Cukup (≥12–13 jam)", "Kurang tidur siang", "Tidur gelisah / sering bangun"] },
+  3: { name: "Tidur, Vitamin & Imunitas", qs: [
+    { q: "Bagaimana durasi tidur Nayu 24 jam terakhir? (Target 1–2 th: ~13,5 jam total)", opts: ["Cukup (12–13,5 jam)", "Kurang tidur siang", "Tidur gelisah / sering bangun"] },
     { q: "Vitamin D3 harian (seperti Teorol) hari ini sudah diminum?", opts: ["Sudah diminum", "Belum hari ini", "Stok habis"] },
-    { q: "Cek kondisi napas & suhu tubuh Nayu hari ini:", opts: ["Fit, napas tenang, suhu normal", "Agak hangat / ingusan", "Demam / batuk menetap"] }
+    { q: "Cek kondisi napas, suhu tubuh, dan pencernaan Nayu hari ini:", opts: ["Fit, napas tenang, suhu normal", "Agak hangat / ingusan", "Demam / batuk / BAB cair"] }
   ]}
 };
 
@@ -1576,32 +2113,31 @@ function askGrillStep() {
   const area = document.getElementById('grillChatArea');
   const optsArea = document.getElementById('grillOptionsArea');
   if (grillStep >= activeGrill.qs.length) {
-    // Generate actionable recommendations
     const recs = [];
     const joined = grillAnswers.join(' ').toLowerCase();
-    if (joined.includes('batuk') || joined.includes('demam') || joined.includes('pilek')) {
-      recs.push("🚨 <b>Pantau Napas Ketat:</b> Catat suhu di menu <b>Catat → Sakit/RS</b>. Karena riwayat Pneumonia Des 2025, segera ke dr. Muchlis bila napas cepat/tarikan dada.");
+    if (joined.includes('batuk') || joined.includes('demam') || joined.includes('bab cair')) {
+      recs.push("<b>Pantau Ketat Gejala:</b> Catat suhu/BAB di menu <b>Catat -> Sakit/RS</b>. Karena riwayat Pneumonia Des 2025, segera ke dr. Muchlis bila napas cepat atau muncul tanda dehidrasi.");
     }
-    if (joined.includes('gtm') || joined.includes('belum masuk') || joined.includes('pilih-pilih')) {
-      recs.push("🥣 <b>Strategi Anti-GTM:</b> Terapkan <i>responsive feeding</i>—porsi kecil dulu, tawarkan menu baru saat paling lapar, dan tambahkan lemak sehat (mentega/minyak zaitun).");
+    if (joined.includes('gtm') || joined.includes('belum masuk') || joined.includes('jalan-jalan')) {
+      recs.push("<b>Strategi Anti-GTM:</b> Terapkan Hierarki 6 Tahap—duduk di kursi makan tanpa HP/TV, porsi kecil, dan izinkan Nayu menyentuh makanannya sendiri.");
     }
     if (joined.includes('berdekatan') || joined.includes('belum sempat atur')) {
-      recs.push("🥩 <b>Optimalkan Zat Besi:</b> Beri jeda 1–2 jam antara makan daging/hati ayam dengan susu agar zat besi terserap maksimal untuk otak Nayu.");
+      recs.push("<b>Optimalkan Penyerapan Zat Besi:</b> Beri jeda 1–2 jam antara makan daging/hati ayam dengan susu.");
     }
-    if (joined.includes('belum sempat') || joined.includes('belum hari ini') || joined.includes('stok habis')) {
-      recs.push("🧩 <b>Aksi 10 Menit Hari Ini:</b> Luangkan 10 menit sebelum tidur untuk <i>read-aloud</i> buku bergambar + murottal tenang tanpa distraksi layar/gadget.");
+    if (joined.includes('tantrum') || joined.includes('lelah')) {
+      recs.push("<b>Emotion Coaching & Repair:</b> Peluk Nayu dan beri label perasaannya tanpa meluluhkannya dengan membatalkan aturan. Bapak & Bunda juga boleh bergantian istirahat 15 menit.");
     }
     if (!recs.length) {
-      recs.push("🌟 <b>Luar Biasa Bapak & Bunda!</b> Pertahankan pola makan bergizi, stimulasi IQ-EQ-SQ, dan persiapkan jadwal vaksin <b>Varicella & Hepatitis A</b> bulan depan (Jan 2027).");
+      recs.push("<b>Konsistensi Sangat Baik:</b> Pertahankan pola makan bergizi, stimulasi IQ-EQ-SQ bebas layar, dan persiapkan jadwal vaksin <b>Varicella & Hepatitis A</b> bulan depan (Jan 2027).");
     }
-    area.innerHTML += `<div class="chat-bubble chat-ai"><b>🎯 Rekomendasi Aksi untuk Bapak & Bunda:</b><ul style="margin:6px 0 0;padding-left:18px;">${recs.map(r=>`<li>${r}</li>`).join('')}</ul></div>`;
-    optsArea.innerHTML = `<button class="btn-outline" onclick="initGrillMe()">🔄 Ulangi Sesi Grill-Me</button>`;
+    area.innerHTML += `<div class="chat-bubble chat-ai"><b>Rekomendasi Aksi untuk Bapak & Bunda:</b><ul style="margin:6px 0 0;padding-left:18px;">${recs.map(r=>`<li>${r}</li>`).join('')}</ul></div>`;
+    optsArea.innerHTML = `<button class="btn-clay-outline tactile" onclick="initGrillMe()">Ulangi Sesi Grill-Me</button>`;
     postToCloud({ action: 'saveGrillLog', theme: activeGrill.name, answers: grillAnswers, recommendations: recs });
     return;
   }
   const item = activeGrill.qs[grillStep];
   area.innerHTML += `<div class="chat-bubble chat-ai">${item.q}</div>`;
-  optsArea.innerHTML = item.opts.map(o => `<button class="pill-opt" style="text-align:left;padding:12px 14px;" onclick="answerGrill('${o.replace(/'/g,"\\'")}')">${o}</button>`).join('');
+  optsArea.innerHTML = item.opts.map(o => `<button class="pill-opt tactile" style="text-align:left;padding:13px 16px;" onclick="answerGrill('${o.replace(/'/g,"\\'")}')">${o}</button>`).join('');
 }
 
 function answerGrill(ans) {
@@ -1611,14 +2147,14 @@ function answerGrill(ans) {
   askGrillStep();
 }
 
-// ==================== 11. NAVIGATION & SETTINGS ====================
+// ==================== 12. NAVIGATION & SETTINGS ====================
 function goPage(name) {
   ['home','log','tumbuh','grill'].forEach(p => {
     document.getElementById('page-'+p).classList.toggle('active', p===name);
     document.getElementById('nav-'+p).classList.toggle('active', p===name);
   });
   if (name === 'tumbuh') { renderSummaryText(); renderWHOChart('wfa'); renderMilestones(); }
-  if (name === 'log') { renderVaccines(); renderMedical(); renderPhotoGrid(); }
+  if (name === 'log') { renderVaccines(); renderMedical(); renderPhotoGrid(); renderMealSchedule(); }
   if (name === 'grill') { initGrillMe(); }
   window.scrollTo(0, 0);
 }
@@ -1630,6 +2166,7 @@ function switchLogSub(sub) {
   });
   if (sub === 'album') renderPhotoGrid();
   if (sub === 'medis') renderMedical();
+  if (sub === 'makan') renderMealSchedule();
 }
 
 function openAlbumDirect() { goPage('log'); switchLogSub('album'); }
@@ -1645,11 +2182,8 @@ function saveApiSettings() {
   API_URL = document.getElementById('apiUrlInput').value.trim();
   localStorage.setItem('nayu_api_url', API_URL);
   closeOverlay('settingsOverlay');
-  if (AUTH_USER && AUTH_PASS && API_URL) {
-    syncFromCloud();
-  } else {
-    showToast('✅ URL disimpan. Silakan login.');
-  }
+  if (AUTH_USER && AUTH_PASS && API_URL) syncFromCloud();
+  else showToast('URL disimpan');
 }
 
 function renderAll() {
@@ -1660,9 +2194,9 @@ function renderAll() {
   renderVaccines();
   renderMedical();
   renderPhotoGrid();
+  renderMealSchedule();
 }
 
-// Boot
 initPhotoSelect();
 updateUserUI();
 renderAll();

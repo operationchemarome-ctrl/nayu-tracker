@@ -4,8 +4,8 @@
   "description": "Aplikasi pemantau tumbuh kembang pribadi Anaku Halmahera Pangayu (Nayu)",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#F0F6FC",
-  "theme_color": "#24639C",
+  "background_color": "#ECEAF9",
+  "theme_color": "#4B39EF",
   "orientation": "portrait",
   "icons": [
     {

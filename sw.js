@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nayu-tracker-v1';
+const CACHE_NAME = 'nayu-tracker-clay-v3';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (e) => {
